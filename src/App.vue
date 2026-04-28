@@ -1,6 +1,6 @@
 <script setup>
 import HelloWorld from './components/HelloWorld.vue'
-import Navbar from './components/Navbar.vue';
+import Navbar from './components/navbar.vue';
 import Card from './components/card.vue';
 import game1Image from './assets/game1.png';
 import game2Image from './assets/game2.png';
