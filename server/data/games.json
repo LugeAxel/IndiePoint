@@ -1,0 +1,70 @@
+{
+  "games": [
+    {
+      "id": 1,
+      "title": "Spiritwell",
+      "price": "$199.00",
+      "image": "/src/assets/game1.png",
+      "bgColor": "bg-teal-900",
+      "cardType": "default",
+      "animationType": "rotate-flip",
+      "platforms": ["android", "windows", "playstation"],
+      "rating": "8.9",
+      "esrb": "E",
+      "description": "A strange world of spirits where you befriend a pear spirit with a phat dumpy. Explore beautiful and charming pixel art environments filled with personality and charm.",
+      "features": [
+        "Beautiful and charming original pixel art",
+        "A personality-filled original soundtrack by Danna Yun (Pekoe)",
+        "A story-rich world with a focus on characters and small details",
+        "Unique, hand-crafted experiences made for the worlds' characters",
+        "You can befriend a pear spirit with a phat dumpy"
+      ],
+      "twitter": "@spiritwellname",
+      "developer": "Spiritwell"
+    },
+    {
+      "id": 2,
+      "title": "Necken",
+      "price": "FREE",
+      "image": "/src/assets/game2.png",
+      "bgColor": "bg-pink-900",
+      "cardType": "default",
+      "animationType": "rotate-flip",
+      "platforms": ["android", "playstation"],
+      "rating": "7.5",
+      "esrb": "T",
+      "description": "An enchanting adventure through mystical forests and ancient ruins. Discover hidden secrets and unlock the power within yourself.",
+      "features": [
+        "Immersive open-world exploration",
+        "Dynamic puzzle-solving mechanics",
+        "Original soundtrack with atmospheric sound design",
+        "Deep character development and storytelling",
+        "Multiple endings based on player choices"
+      ],
+      "twitter": "@neckenofficial",
+      "developer": "Necken Studio"
+    },
+    {
+      "id": 3,
+      "title": "Vessels Of Decay",
+      "price": "$99.0",
+      "image": "/src/assets/game3.png",
+      "bgColor": "bg-blue-900",
+      "cardType": "default",
+      "animationType": "rotate-flip",
+      "platforms": ["android", "playstation"],
+      "rating": "8.1",
+      "esrb": "M",
+      "description": "A dark and immersive journey through decaying worlds. Uncover the mysteries of forgotten civilizations and survive the horrors that dwell within.",
+      "features": [
+        "Atmospheric horror and dark fantasy setting",
+        "Strategic combat system with multiple playstyles",
+        "Intricate level design with environmental storytelling",
+        "Customizable character abilities and loadouts",
+        "Challenging boss encounters with unique mechanics"
+      ],
+      "twitter": "@vesselsofDecay",
+      "developer": "Decay Games"
+    }
+  ]
+}

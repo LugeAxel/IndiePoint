@@ -1,0 +1,307 @@
+<template>
+  <div v-if="loading" class="min-h-screen bg-linear-to-b from-slate-900 to-slate-800 flex items-center justify-center">
+    <div class="text-white text-2xl">Loading...</div>
+  </div>
+  
+  <div v-else-if="!game" class="min-h-screen bg-linear-to-b from-slate-900 to-slate-800 flex items-center justify-center">
+    <div class="text-white text-2xl">Game not found</div>
+  </div>
+  
+  <div v-else class="min-h-screen text-white overflow-hidden" :style="{
+    backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.85) 50%, rgba(15, 23, 42, 0.7) 100%), url('${game.image}')`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    backgroundAttachment: 'fixed'
+  }">
+    <!-- Back Button -->
+    <button
+      @click="goBack"
+      class="m-5 top-24 left-8 z-10 flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-full transition-colors duration-200 text-white font-semibold"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 19l-7-7 7-7"></path>
+      </svg>
+      Back
+    </button>
+
+    <!-- Main Content Container -->
+    <div class="container mx-auto px-8 pt-8 pb-12">
+      <!-- Hero Section with Image and Info -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+        <!-- Left Section: Game Image and Basic Info -->
+        <div class="lg:col-span-1 flex flex-col gap-6">
+          <!-- Game Image -->
+          <div class="rounded-lg overflow-hidden shadow-2xl">
+            <img
+              :src="game.image"
+              :alt="game.title"
+              class="w-full h-64 object-cover"
+            />
+          </div>
+
+          <!-- Developer Info -->
+          <div class="bg-slate-800/40 backdrop-blur-md rounded-xl p-4 space-y-3 border border-slate-700/50">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-linear-to-br from-blue-400 to-purple-600 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fff">
+                  <circle cx="12" cy="6" r="4"/>
+                  <path d="M20 17.5c0 2.485 0 4.5-8 4.5s-8-2.015-8-4.5S7.582 13 12 13s8 2.015 8 4.5"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm text-slate-400">Developer</p>
+                <p class="font-bold text-white">{{ game.developer }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Price and Play Button -->
+          <div class="bg-linear-to-br from-slate-800/50 to-slate-700/40 backdrop-blur-md rounded-xl p-4 space-y-3 border border-slate-700/50">
+            <div class="text-3xl font-bold text-green-400">{{ game.price }}</div>
+            <button class="w-full bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-3 rounded-lg transition-all duration-200 active:scale-95 shadow-lg">
+              Play Now
+            </button>
+          </div>
+
+          <!-- Platform Icons -->
+          <div class="bg-slate-800/40 backdrop-blur-md rounded-xl p-4 border border-slate-700/50">
+            <p class="text-sm text-slate-400 mb-3">Available On</p>
+            <div class="flex gap-3">
+              <div v-if="game.platforms.includes('android')" class="flex-1 flex items-center justify-center bg-slate-700/50 backdrop-blur-sm rounded-lg p-3 hover:bg-slate-600 transition-colors cursor-pointer border border-slate-600/50">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fff">
+                  <path fill-rule="evenodd" d="M7.016 1.646a.5.5 0 0 1 .708 0l1.105 1.106A5.6 5.6 0 0 1 11.647 2h.706a5.6 5.6 0 0 1 2.82.753l1.107-1.107a.5.5 0 1 1 .707.708l-.984.984A5.64 5.64 0 0 1 18 7.648a.353.353 0 0 1-.353.352H6.353A.353.353 0 0 1 6 7.647c0-1.728.776-3.275 2-4.31l-.984-.983a.5.5 0 0 1 0-.708M10.5 5.25a.75.75 0 1 1-1.5 0a.75.75 0 0 1 1.5 0m3.724.75a.75.75 0 1 0 0-1.5a.75.75 0 0 0 0 1.5" clip-rule="evenodd"/>
+                  <path d="M4 8.947a1 1 0 0 0-1 1v6a1 1 0 0 0 2 0v-6a1 1 0 0 0-1-1m3 0a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1zm12.21 1a1 1 0 1 1 2 0v6a1 1 0 0 1-2 0zM7.793 21a.293.293 0 0 0-.293.294v.206a1.75 1.75 0 1 0 3.5 0v-.206a.293.293 0 0 0-.293-.294zm5.207.294c0-.163.131-.294.293-.294h2.913c.163 0 .294.131.294.294v.206a1.75 1.75 0 1 1-3.5 0z"/>
+                </svg>
+              </div>
+              <div v-if="game.platforms.includes('windows')" class="flex-1 flex items-center justify-center bg-slate-700/50 backdrop-blur-sm rounded-lg p-3 hover:bg-slate-600 transition-colors cursor-pointer border border-slate-600/50">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fff">
+                  <path d="m3.001 5.479l7.377-1.016v7.127H3zm0 13.042l7.377 1.017v-7.04H3zm8.188 1.125L21.001 21v-8.502h-9.812zm0-15.292v7.236h9.812V3z"/>
+                </svg>
+              </div>
+              <div v-if="game.platforms.includes('playstation')" class="flex-1 flex items-center justify-center bg-slate-700/50 backdrop-blur-sm rounded-lg p-3 hover:bg-slate-600 transition-colors cursor-pointer border border-slate-600/50">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fff">
+                  <path d="M22.585 17.011c-.43.543-1.483.93-1.483.93l-7.832 2.817V18.68l5.764-2.057c.654-.234.754-.566.223-.74s-1.492-.125-2.147.111l-3.84 1.354v-2.155l.221-.076s1.11-.393 2.67-.566c1.561-.172 3.472.024 4.972.593c1.69.535 1.88 1.323 1.452 1.866m-8.57-3.537V8.162c0-.624-.115-1.198-.7-1.36c-.447-.144-.725.272-.725.895V21l-3.583-1.139V4c1.523.283 3.743.953 4.936 1.355c3.035 1.043 4.064 2.342 4.064 5.267c0 2.851-1.758 3.932-3.992 2.852m-11.583 4.99c-1.736-.49-2.025-1.51-1.234-2.097c.731-.542 1.975-.95 1.975-.95l5.138-1.83v2.086l-3.698 1.325c-.653.234-.753.566-.223.74c.532.175 1.493.125 2.147-.11l1.774-.644v1.865l-.354.06c-1.774.29-3.663.169-5.525-.445"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Section: Title, Rating, and Description -->
+        <div class="lg:col-span-2 flex flex-col gap-6">
+          <!-- Title Section -->
+          <div class="space-y-3">
+            <h1 class="text-5xl font-bold">{{ game.title }}</h1>
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-2 bg-yellow-500 text-slate-900 px-4 py-2 rounded-lg font-bold text-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                {{ game.averageRating || game.rating || '0.0' }} <span class="text-xs ml-1">({{ game.ratingCount || 0 }} ratings)</span>
+              </div>
+              <div v-if="game.esrb" class="flex items-center gap-2 bg-slate-700 px-4 py-2 rounded-lg border border-slate-600">
+                <div class="font-bold text-sm">{{ game.esrb }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="space-y-3">
+            <h2 class="text-xl font-semibold text-slate-300">About</h2>
+            <p class="text-slate-300 leading-relaxed text-lg">
+              {{ game.description }}
+            </p>
+          </div>
+
+          <!-- Features -->
+          <div class="space-y-3">
+            <h2 class="text-xl font-semibold text-slate-300">Features</h2>
+            <ul class="space-y-2">
+              <li v-for="(feature, index) in game.features" :key="index" class="flex gap-3 text-slate-300">
+                <span class="text-green-400 font-bold mt-1">✓</span>
+                <span>{{ feature }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Galleries/Screenshots Section -->
+      <div class="mb-12">
+        <h2 class="text-2xl font-bold mb-6">Gallery</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div 
+            v-for="(img, index) in (game.gallery && game.gallery.length > 0 ? game.gallery : [game.image, game.image, game.image])" 
+            :key="index" 
+            class="rounded-xl overflow-hidden aspect-video cursor-pointer group bg-slate-800/40 backdrop-blur-md border border-slate-700/50 hover:border-slate-600 transition-all duration-300"
+          >
+            <img
+              :src="img"
+              :alt="`Gallery ${index + 1}`"
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+            />
+            <div class="absolute inset-0 bg-linear-to-t from-slate-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rating Section -->
+      <div class="bg-linear-to-r from-slate-800/40 to-slate-700/40 backdrop-blur-md border border-slate-700/50 rounded-xl p-6 hover:border-slate-600 transition-all duration-300 mb-12">
+        <h2 class="text-xl font-semibold mb-4">Rate This Game</h2>
+        <div v-if="!isLoggedIn" class="bg-slate-700/50 border border-slate-600 rounded-lg p-4 mb-4">
+          <p class="text-slate-300 mb-3">Please login to rate this game</p>
+          <button 
+            @click="$router.push('/login')"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition"
+          >
+            Go to Login
+          </button>
+        </div>
+        <div v-else class="space-y-4">
+          <div class="flex items-center gap-4">
+            <div class="flex gap-1">
+              <button
+                v-for="star in 5"
+                :key="star"
+                @click="submitRating(star)"
+                :class="[
+                  'text-4xl transition-all duration-200',
+                  userRating >= star ? 'text-yellow-400 scale-110' : 'text-slate-600 hover:text-yellow-300'
+                ]"
+              >
+                ★
+              </button>
+            </div>
+            <div v-if="userRating > 0">
+              <div class="text-2xl font-bold text-yellow-400">{{ userRating }}/5</div>
+            </div>
+            <div v-if="ratingSubmitting" class="ml-auto text-sm text-slate-400">Saving...</div>
+            <div v-else-if="ratingSubmitted" class="ml-auto text-sm text-green-400">✓ Rating saved</div>
+          </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-700">
+          <p class="text-sm text-slate-400">Average rating: <span class="text-yellow-400 font-bold">{{ (game.averageRating || 0) }}</span>/5 from <span class="text-white font-semibold">{{ game.ratingCount || 0 }}</span> players</p>
+        </div>
+      </div>
+
+      <!-- Social Media Section -->
+      <div v-if="game.twitter" class="bg-linear-to-r from-slate-800/40 to-slate-700/40 backdrop-blur-md border border-slate-700/50 rounded-xl p-6 hover:border-slate-600 transition-all duration-300">
+        <h2 class="text-xl font-semibold mb-4">Follow the Developer</h2>
+        <div class="flex items-center gap-4">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#1DA1F2">
+            <path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2s9 5 20 5a9.5 9.5 0 00-9-5.5c4.75 2.25 9-2 9-2"/>
+          </svg>
+          <div class="text-slate-300">{{ game.twitter }}</div>
+        </div>
+      </div>
+    </div>
+    </div>
+</template>
+
+<script setup>
+import { ref, onMounted, computed } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+
+const router = useRouter();
+const route = useRoute();
+const game = ref(null);
+const loading = ref(true);
+const userRating = ref(0);
+const ratingSubmitting = ref(false);
+const ratingSubmitted = ref(false);
+
+const isLoggedIn = computed(() => {
+  return !!localStorage.getItem('user');
+});
+
+const getUserId = () => {
+  const user = localStorage.getItem('user');
+  if (user) {
+    try {
+      const userData = JSON.parse(user);
+      return userData.id || userData.email;
+    } catch (e) {
+      return null;
+    }
+  }
+  return null;
+};
+
+onMounted(async () => {
+  try {
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const gameId = route.params.id;
+    const response = await fetch(`${apiUrl}/api/games/${gameId}`);
+    
+    if (!response.ok) {
+      throw new Error('Game not found');
+    }
+    
+    game.value = await response.json();
+  } catch (error) {
+    console.error('Error loading game:', error);
+  } finally {
+    loading.value = false;
+  }
+});
+
+const submitRating = async (rating) => {
+  if (!isLoggedIn.value) {
+    router.push('/login');
+    return;
+  }
+
+  userRating.value = rating;
+  ratingSubmitting.value = true;
+  ratingSubmitted.value = false;
+
+  try {
+    const userId = getUserId();
+    if (!userId) {
+      throw new Error('User not authenticated');
+    }
+
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const response = await fetch(`${apiUrl}/api/games/${game.value._id}/rate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        userId,
+        rating
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to submit rating');
+    }
+
+    const data = await response.json();
+    
+    // Update game with new rating
+    if (game.value) {
+      game.value.averageRating = data.averageRating;
+      game.value.ratingCount = data.ratingCount;
+    }
+
+    ratingSubmitted.value = true;
+    setTimeout(() => {
+      ratingSubmitted.value = false;
+    }, 2000);
+  } catch (error) {
+    console.error('Error submitting rating:', error);
+    userRating.value = 0;
+  } finally {
+    ratingSubmitting.value = false;
+  }
+};
+
+const goBack = () => {
+  router.push({ name: 'Gallery' });
+};
+</script>
+
+<style scoped>
+/* Add smooth transitions and animations if needed */
+</style>

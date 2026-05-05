@@ -4,15 +4,16 @@
     v-if="game.cardType === 'default' || !game.cardType" 
     :class="[
       game.bgColor,
-      'rounded-2xl overflow-hidden shadow-lg transition-all duration-300 max-w-sm max-h-sm cursor-pointer',
+      'rounded-2xl overflow-hidden shadow-lg transition-all duration-300 max-w-sm w-full cursor-pointer flex flex-col justify-between',
       animationClasses
     ]"
+    style="min-height: 110px;"
     @mouseenter="isHovering = true"
     @mouseleave="isHovering = false"
     @click="handleCardClick"
   >
     <!-- Game Image -->
-    <div class="relative h-48 bg-gray-800 overflow-hidden">
+    <div class="relative w-full bg-gray-800 overflow-hidden" style="aspect-ratio: 16 / 9;">
       <img
         :src="game.image"
         :alt="game.title"       
@@ -42,7 +43,10 @@
       <!-- Price and Play Button -->
       <div class="flex items-center justify-between pt-4 border-t border-teal-700">
         <span class="text-white text-lg font-bold">{{ game.price }}</span>
-        <button class="bg-green-500 hover:bg-green-600 text-white font-bold px-6 py-2 rounded-full transition-colors duration-200 active:scale-95">
+        <button 
+          class="bg-green-500 hover:bg-green-600 text-white font-bold px-6 py-2 rounded-full transition-colors duration-200 active:scale-95"
+          @click="$emit('select-game', game)"
+        >
           Play
         </button>
       </div>
@@ -64,7 +68,7 @@
     <!-- Horizontal Layout -->
     <div class="flex h-32">
       <!-- Image on left -->
-      <div class="w-32 h-32 shrink-0 overflow-hidden">
+      <div class="shrink-0 overflow-hidden" style="width: 150px; aspect-ratio: 16 / 9;">
         <img
           :src="game.image"
           :alt="game.title"       
@@ -85,7 +89,10 @@
         <!-- Price and Button -->
         <div class="flex items-center justify-between">
           <span class="text-white text-sm font-bold">{{ game.price }}</span>
-          <button class="bg-green-500 hover:bg-green-600 text-white font-bold px-3 py-1 text-xs rounded-full transition-colors">
+          <button 
+            class="bg-green-500 hover:bg-green-600 text-white font-bold px-3 py-1 text-xs rounded-full transition-colors"
+            @click="$emit('select-game', game)"
+          >
             Play
           </button>
         </div>
