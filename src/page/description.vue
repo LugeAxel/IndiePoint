@@ -1,7 +1,6 @@
 <template>
-  <div v-if="loading" class="min-h-screen bg-linear-to-b from-slate-900 to-slate-800 flex items-center justify-center">
-    <div class="text-white text-2xl">Loading...</div>
-  </div>
+  <SkeletonPage v-if="loading" />
+
   
   <div v-else-if="!game" class="min-h-screen bg-linear-to-b from-slate-900 to-slate-800 flex items-center justify-center">
     <div class="text-white text-2xl">Game not found</div>
@@ -276,6 +275,7 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import SkeletonPage from '../components/SkeletonPage.vue';
 
 const router = useRouter();
 const route = useRoute();

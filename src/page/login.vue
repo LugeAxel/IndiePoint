@@ -27,6 +27,7 @@
               v-model="formData.email"
               type="email"
               required
+              maxlength="100"
               placeholder="you@example.com"
               class="w-full px-4 py-2 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition"
             />
@@ -40,6 +41,7 @@
               v-model="formData.password"
               type="password"
               required
+              maxlength="128"
               placeholder="••••••••"
               class="w-full px-4 py-2 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition"
             />

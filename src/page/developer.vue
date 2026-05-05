@@ -295,6 +295,7 @@
                 v-model="gameForm.title"
                 type="text"
                 required
+                maxlength="100"
                 placeholder="e.g., Spiritwell Adventures"
                 class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
               />
@@ -306,11 +307,12 @@
               <textarea
                 v-model="gameForm.description"
                 required
+                maxlength="2000"
                 placeholder="Describe your game, what makes it unique, and why players should play it..."
                 rows="4"
                 class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition resize-none"
               ></textarea>
-              <p class="text-xs text-slate-400 mt-1">{{ gameForm.description.length }}/500 characters</p>
+              <p class="text-xs text-slate-400 mt-1">{{ gameForm.description.length }}/2000 characters</p>
             </div>
           </div>
 
@@ -324,6 +326,10 @@
                 <input
                   v-model="gameForm.price"
                   type="text"
+                  required
+                  maxlength="20"
+                  pattern="^(FREE|\$\d+(\.\d{2})?)$"
+                  title="Enter 'FREE' or a price like '$9.99'"
                   placeholder="$9.99 or FREE"
                   class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
                 />
@@ -449,6 +455,8 @@
               <input
                 v-model="gameForm.developer"
                 type="text"
+                required
+                maxlength="50"
                 placeholder="Your studio name"
                 class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
               />

@@ -7,7 +7,10 @@ import { MongoClient, ObjectId } from 'mongodb';
 import dotenv from 'dotenv';
 import dns from "node:dns/promises";
 import bcrypt from 'bcrypt';
-
+import compression from 'compression';
+import rateLimit from 'express-rate-limit';
+import helmet from 'helmet';
+import xss from 'xss';
 console.log(await dns.getServers());
 // [ '127.0.0.53' ]
 dns.setServers(["1.1.1.1"]);
@@ -57,9 +60,27 @@ const calculateAverageRating = (ratings) => {
 };
 
 // Middleware
+app.use(helmet({ contentSecurityPolicy: false })); // Basic security headers, disable CSP for now to not break external images
+app.use(compression()); // Compress responses
 app.use(cors());
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ limit: '50mb' }));
+app.use(express.json({ limit: '5mb' })); // Reduced payload size for security
+app.use(express.urlencoded({ limit: '5mb' }));
+
+// Rate limiting
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+  message: { error: 'Too many requests, please try again later.' }
+});
+
+const authLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 20, // limit each IP to 20 login/register requests per hour
+  message: { error: 'Too many authentication attempts, please try again later.' }
+});
+
+app.use('/api/', apiLimiter);
+app.use('/api/auth/', authLimiter);
 
 // Serve static files from public folder
 app.use(express.static(path.join(__dirname, './public')));
@@ -158,7 +179,9 @@ app.get('/api/games', async (req, res) => {
       if (searchQuery) {
         query = { $text: { $search: searchQuery } };
       }
-      games = await gamesCollection.find(query).toArray();
+      games = await gamesCollection.find(query)
+        .project({ title: 1, description: 1, price: 1, image: 1, platforms: 1, developer: 1, ratings: 1, esrb: 1, _id: 1, cardType: 1, bgColor: 1 })
+        .toArray();
     }
 
     if (searchQuery) {
@@ -245,15 +268,15 @@ app.post('/api/games/upload', authenticateToken, authorizeDeveloper, async (req,
     }
 
     const newGame = {
-      title,
-      description,
-      price: price || 'FREE',
+      title: xss(title),
+      description: xss(description),
+      price: xss(price) || 'FREE',
       image,
       gallery: gallery && Array.isArray(gallery) ? gallery : [],
       platforms: platforms || [],
-      esrb: esrb || 'E',
-      features: features || [],
-      developer: developer || req.user.username,
+      esrb: xss(esrb) || 'E',
+      features: features ? features.map(f => xss(f)) : [],
+      developer: xss(developer) || req.user.username,
       developerId: req.user._id,
       ratings: [],
       downloads: parseInt(downloads),
@@ -322,15 +345,15 @@ app.put('/api/games/:id', authenticateToken, authorizeDeveloper, async (req, res
 
     const updatedGame = {
       ...game,
-      title: title || game.title,
-      description: description || game.description,
-      price: price !== undefined ? price : game.price,
+      title: title ? xss(title) : game.title,
+      description: description ? xss(description) : game.description,
+      price: price !== undefined ? xss(price) : game.price,
       image: image || game.image,
       gallery: gallery && Array.isArray(gallery) ? gallery : game.gallery || [],
       platforms: platforms || game.platforms,
-      esrb: esrb || game.esrb,
-      features: features || game.features,
-      developer: developer || game.developer,
+      esrb: esrb ? xss(esrb) : game.esrb,
+      features: features ? features.map(f => xss(f)) : game.features,
+      developer: developer ? xss(developer) : game.developer,
       updatedAt: new Date()
     };
 
@@ -444,9 +467,9 @@ app.post('/api/games/:id/rate', async (req, res) => {
 
     const ratingEntry = {
       userId,
-      username: username || 'Anonymous',
+      username: username ? xss(username) : 'Anonymous',
       rating: parseFloat(rating),
-      comment: comment || '',
+      comment: comment ? xss(comment) : '',
       createdAt: new Date()
     };
 
@@ -536,8 +559,8 @@ app.post('/api/auth/register', async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     const token = `token-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     const newUser = {
-      email,
-      username,
+      email: xss(email),
+      username: xss(username),
       password: hashedPassword,
       token,
       wishlist: [],
