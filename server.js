@@ -236,6 +236,7 @@ app.post('/api/games/upload', authenticateToken, authorizeDeveloper, async (req,
       esrb,
       features,
       developer,
+      downloadUrl,
       downloads = 0
     } = req.body;
 
@@ -315,7 +316,8 @@ app.put('/api/games/:id', authenticateToken, authorizeDeveloper, async (req, res
       platforms,
       esrb,
       features,
-      developer
+      developer,
+      downloadUrl
     } = req.body;
 
     const updatedGame = {

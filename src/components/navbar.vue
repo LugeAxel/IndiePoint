@@ -33,20 +33,23 @@
         <div class="flex items-center space-x-6">
           <router-link
             to="/"
-            class="text-white hover:text-gray-100 font-medium transition-colors"
+            class="font-medium transition-colors px-3 py-1.5 rounded-lg"
+            :class="$route.path === '/' ? 'bg-white/20 text-white font-bold shadow-sm' : 'text-white/80 hover:text-white hover:bg-white/10'"
           >
             Home
           </router-link>
           <router-link
             to="/wishlist"
-            class="text-white hover:text-gray-100 font-medium transition-colors flex items-center gap-1.5"
+            class="font-medium transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-lg"
+            :class="$route.path === '/wishlist' ? 'bg-white/20 text-white font-bold shadow-sm' : 'text-white/80 hover:text-white hover:bg-white/10'"
           >
             Wishlist
           </router-link>
           <router-link
             v-if="isLoggedIn && userRole === 'developer'"
             to="/developer"
-            class="text-white hover:text-gray-100 font-medium transition-colors"
+            class="font-medium transition-colors px-3 py-1.5 rounded-lg"
+            :class="$route.path === '/developer' ? 'bg-white/20 text-white font-bold shadow-sm' : 'text-white/80 hover:text-white hover:bg-white/10'"
           >
             Developer
           </router-link>

@@ -193,7 +193,7 @@ const handleSignup = async () => {
     successMessage.value = 'Account created successfully! Redirecting...';
     
     setTimeout(() => {
-      router.push({ name: 'Gallery' });
+      window.location.href = '/';
     }, 1500);
   } catch (error) {
     errorMessage.value = 'An error occurred. Please try again.';
