@@ -1,297 +1,218 @@
-# 🎮 IndiePoint - Games Platform
+# IndiePoint
 
-A modern, professional indie game discovery platform built with Vue 3, Vite, Express.js, and Tailwind CSS.
+IndiePoint is a web platform for discovering and publishing indie games. It provides a structured environment where developers can publish their games and users can explore, access, and interact with them through a unified interface.
 
-## 📋 Table of Contents
+The project is built as a full-stack application using Vue 3 (frontend) and Express.js (backend), with a focus on scalability toward features such as analytics, reviews, and monetization.
 
-- [Project Structure](#project-structure)
-- [Features](#features)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Running the Application](#running-the-application)
-- [API Endpoints](#api-endpoints)
-- [Routes](#routes)
-- [Project Architecture](#project-architecture)
+---
 
-## 🏗️ Project Structure
+## Overview
+
+IndiePoint is designed around two primary roles:
+
+* **Developers**: publish and manage games
+* **Users**: browse, access, and interact with games
+
+The current implementation focuses on the core platform loop:
+
+* Game publishing
+* Game listing
+* Game retrieval via API
+
+---
+
+## Tech Stack
+
+**Frontend**
+
+* Vue 3
+* Vite
+* Vue Router
+* Tailwind CSS
+
+**Backend**
+
+* Node.js
+* Express.js
+
+**Other**
+
+* REST API architecture
+* Environment-based configuration
+
+---
+
+## Project Structure
 
 ```
 IndiePoint/
 ├── src/
 │   ├── components/
-│   │   ├── navbar.vue
-│   │   ├── card.vue
-│   │   ├── banner.vue
-│   │   └── HelloWorld.vue
 │   ├── page/
-│   │   ├── gallery.vue          # Main game gallery page
-│   │   ├── description.vue      # Individual game description page
-│   │   └── login.vue            # User authentication page
 │   ├── router/
-│   │   └── index.js             # Vue Router configuration
 │   ├── assets/
-│   │   ├── game1.png
-│   │   ├── game2.png
-│   │   └── game3.png
-│   ├── App.vue                  # Root component
-│   ├── main.js                  # Application entry point
-│   └── style.css                # Global styles
+│   ├── App.vue
+│   └── main.js
+│
 ├── server/
-│   ├── data/
-│   │   └── games.json           # Game data database
-│   └── (server.js in root)
-├── server.js                    # Express backend server
-├── vite.config.js               # Vite configuration
-├── package.json                 # Project dependencies
-├── .env                         # Environment variables
-└── .env.example                 # Example environment file
+│   └── (data / logic)
+│
+├── server.js
+├── vite.config.js
+├── package.json
+├── .env.example
+└── README.md
 ```
-
-## ✨ Features
-
-- **Game Gallery**: Browse indie games with beautiful card designs
-- **Game Details**: View detailed information about each game
-- **Dynamic Routing**: Professional URL structure (/description/:id, /login)
-- **User Authentication**: Login page with mock authentication
-- **Responsive Design**: Fully responsive layout using Tailwind CSS
-- **RESTful API**: Backend API for serving game data
-- **Real-time Data**: Games fetched from JSON database via API
-
-## 📦 Prerequisites
-
-- Node.js (v16 or higher)
-- npm or yarn
-- Git (optional)
-
-## 🚀 Installation
-
-1. **Navigate to project directory**
-   ```bash
-   cd IndiePoint
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Create environment file**
-   ```bash
-   cp .env.example .env
-   ```
-
-## 🎯 Running the Application
-
-### Development Mode (Both Frontend + Backend)
-
-```bash
-npm run dev
-```
-
-This will start:
-- **Frontend**: http://localhost:5173 (Vite dev server)
-- **Backend**: http://localhost:5000 (Express server)
-
-### Run Backend Only
-
-```bash
-npm run server
-```
-
-### Run Frontend Only
-
-```bash
-npm run client
-```
-
-### Build for Production
-
-```bash
-npm run build
-```
-
-### Preview Production Build
-
-```bash
-npm run preview
-```
-
-## 🔌 API Endpoints
-
-### Games API
-
-#### Get all games
-```http
-GET /api/games
-```
-Returns all games from the database
-
-#### Get single game by ID
-```http
-GET /api/games/:id
-```
-Returns detailed information for a specific game
-
-**Example Response:**
-```json
-{
-  "id": 1,
-  "title": "Spiritwell",
-  "price": "$199.00",
-  "rating": "8.9",
-  "description": "...",
-  "features": [...],
-  "platforms": ["android", "windows", "playstation"],
-  "developer": "Spiritwell"
-}
-```
-
-### Authentication API
-
-#### Login
-```http
-POST /api/auth/login
-Content-Type: application/json
-
-{
-  "email": "user@example.com",
-  "password": "password123"
-}
-```
-
-#### Register
-```http
-POST /api/auth/register
-Content-Type: application/json
-
-{
-  "email": "user@example.com",
-  "password": "password123",
-  "username": "username"
-}
-```
-
-#### Logout
-```http
-POST /api/auth/logout
-```
-
-### Health Check
-
-```http
-GET /api/health
-```
-Returns server status
-
-## 🗺️ Routes
-
-| Route | Component | Description |
-|-------|-----------|-------------|
-| `/` | `gallery.vue` | Main game gallery page |
-| `/description/:id` | `description.vue` | Individual game description page |
-| `/login` | `login.vue` | User authentication page |
-
-### Route Examples
-
-- **Gallery**: `http://localhost:5173/`
-- **Game Description**: `http://localhost:5173/description/1`
-- **Login**: `http://localhost:5173/login`
-
-## 🏛️ Project Architecture
-
-### Frontend (Vue 3 + Vite)
-
-- **Vue Router**: Client-side routing for single-page application
-- **Tailwind CSS**: Utility-first CSS framework for styling
-- **Composition API**: Modern Vue 3 setup syntax for components
-- **Component-based**: Modular and reusable component structure
-
-### Backend (Express.js)
-
-- **RESTful API**: Standard HTTP methods for data operations
-- **CORS**: Cross-Origin Resource Sharing enabled for frontend communication
-- **JSON Database**: `games.json` file for data persistence
-- **Mock Authentication**: Basic auth endpoints for demonstration
-
-### Data Flow
-
-```
-Frontend (Vue) 
-    ↓ (HTTP Request)
-Backend (Express)
-    ↓ (File Read)
-games.json (Database)
-    ↓ (JSON Response)
-Frontend (Vue Components)
-```
-
-## 🛠️ Technologies Used
-
-- **Frontend**:
-  - Vue 3
-  - Vite
-  - Vue Router 4
-  - Tailwind CSS 4
-  
-- **Backend**:
-  - Node.js
-  - Express.js
-  - CORS
-  
-- **Development**:
-  - Concurrently (run multiple processes)
-
-## 📝 Game Data Structure
-
-Each game object in `games.json` contains:
-
-```json
-{
-  "id": 1,
-  "title": "Game Title",
-  "price": "$99.00",
-  "image": "/assets/game1.png",
-  "bgColor": "bg-teal-900",
-  "cardType": "default",
-  "animationType": "rotate-flip",
-  "platforms": ["android", "windows", "playstation"],
-  "rating": "8.9",
-  "esrb": "E",
-  "description": "Game description...",
-  "features": ["feature1", "feature2"],
-  "twitter": "@gamename",
-  "developer": "Developer Name"
-}
-```
-
-## 🔐 Authentication
-
-The application includes a mock authentication system. Currently:
-
-- Login with any email and password (6+ characters)
-- Tokens are stored in localStorage when "Remember me" is checked
-- User data persists across sessions
-
-**Future Enhancement**: Replace mock auth with real database integration
-
-## 📚 Next Steps
-
-1. **Database Integration**: Replace JSON file with MongoDB/PostgreSQL
-2. **User Management**: Implement real user accounts and authentication
-3. **Admin Dashboard**: Add game management interface
-4. **Payment Integration**: Add purchase/checkout functionality
-5. **Comments System**: Allow users to review games
-6. **Search & Filtering**: Advanced game discovery features
-
-## 📄 License
-
-MIT License - feel free to use this project for your own purposes.
-
-## 👨‍💻 Author
-
-IndiePoint Development Team
 
 ---
 
-**Happy Gaming! 🎮**
+## Features
 
+* Game publishing system (developer-side)
+* Dynamic game listing (API-driven)
+* Individual game detail pages
+* Client-side routing (SPA)
+* RESTful backend API
+* Environment-based configuration for deployment
+
+---
+
+## Installation
+
+Clone the repository and install dependencies:
+
+```bash
+pnpm install
+```
+
+Create an environment file:
+
+```bash
+cp .env.example .env
+```
+
+---
+
+## Development
+
+Run both frontend and backend:
+
+```bash
+pnpm dev
+```
+
+Default local setup:
+
+* Frontend: http://localhost:5173
+* Backend: http://localhost:5000
+
+---
+
+## Production Build
+
+Build the frontend:
+
+```bash
+pnpm build
+```
+
+The output will be generated in:
+
+```
+dist/
+```
+
+This directory is intended to be served by a web server such as Nginx.
+
+---
+
+## API
+
+### Get all games
+
+```
+GET /api/games
+```
+
+### Get game by ID
+
+```
+GET /api/games/:id
+```
+
+### Authentication (current state)
+
+```
+POST /api/auth/login
+POST /api/auth/register
+POST /api/auth/logout
+```
+
+Note: Authentication is currently not fully secured and should be treated as a placeholder.
+
+---
+
+## Deployment Architecture
+
+In production, the system is structured as:
+
+```
+Client → Nginx → Express API → Database
+```
+
+* Nginx serves the frontend (static files)
+* API requests are proxied to the backend
+* The backend handles application logic and data access
+
+---
+
+## Environment Variables
+
+Example configuration:
+
+```
+PORT=5000
+MONGODB_URI=<your_database_uri>
+JWT_SECRET=<your_secret>
+
+VITE_API_URL=https://yourdomain.com
+```
+
+Important:
+
+* Backend secrets must never be exposed to the frontend
+* Only variables prefixed with `VITE_` are accessible in the client
+
+---
+
+## Current Limitations
+
+* Authentication is not fully implemented (no JWT/session security)
+* No persistent database integration (if still using JSON)
+* No authorization enforcement on backend routes
+* No file upload or asset management system
+* No payment integration
+
+---
+
+## Roadmap
+
+* Database integration (MongoDB or PostgreSQL)
+* Secure authentication (JWT or session-based)
+* Role-based access control
+* Game upload system (file storage)
+* Review and rating system
+* Developer analytics dashboard
+* Payment integration
+
+---
+
+## License
+
+MIT License
+
+---
+
+## Notes
+
+This project is under active development. The current version represents a functional foundation, not a production-ready system.

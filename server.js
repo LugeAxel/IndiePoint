@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import { MongoClient, ObjectId } from 'mongodb';
 import dotenv from 'dotenv';
 import dns from "node:dns/promises";
+import bcrypt from 'bcrypt';
 
 console.log(await dns.getServers());
 // [ '127.0.0.53' ]
@@ -74,16 +75,16 @@ const connectDB = async () => {
       serverSelectionTimeoutMS: 5000,
     });
     await client.connect();
-    
+
     db = client.db('indiepoint');
     usersCollection = db.collection('users');
     gamesCollection = db.collection('games');
-    
+
     // Create indexes
     await usersCollection.createIndex({ email: 1 }, { unique: true });
     await gamesCollection.createIndex({ developerId: 1 });
     await gamesCollection.createIndex({ title: 'text', description: 'text' });
-    
+
     console.log('✅ Connected to MongoDB Atlas');
     return true;
   } catch (error) {
@@ -103,7 +104,7 @@ connectDB().then(connected => {
 const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
-  
+
   if (!token) {
     return res.status(401).json({ error: 'Token required' });
   }
@@ -115,7 +116,7 @@ const authenticateToken = async (req, res, next) => {
     }
     return res.status(503).json({ error: 'Database not connected' });
   }
-  
+
   try {
     // For now, we'll validate token format (in production, use JWT)
     const user = await usersCollection.findOne({ token });
@@ -134,11 +135,11 @@ const authorizeDeveloper = (req, res, next) => {
   if (!req.user) {
     return res.status(401).json({ error: 'Authentication required' });
   }
-  
+
   if (req.user.role !== 'developer') {
     return res.status(403).json({ error: 'Developer access required. Only developers can access this resource.' });
   }
-  
+
   next();
 };
 
@@ -202,11 +203,11 @@ app.get('/api/games/:id', async (req, res) => {
     }
 
     const game = await gamesCollection.findOne({ _id: new ObjectId(gameId) });
-    
+
     if (!game) {
       return res.status(404).json({ error: 'Game not found' });
     }
-    
+
     // Calculate average rating and add computed fields
     const gameWithRating = {
       ...game,
@@ -214,7 +215,7 @@ app.get('/api/games/:id', async (req, res) => {
       averageRating: calculateAverageRating(game.ratings),
       ratingCount: game.ratings ? game.ratings.length : 0
     };
-    
+
     res.json(gameWithRating);
   } catch (error) {
     console.error('Error fetching game:', error);
@@ -237,11 +238,11 @@ app.post('/api/games/upload', authenticateToken, authorizeDeveloper, async (req,
       developer,
       downloads = 0
     } = req.body;
-    
+
     if (!title || !description) {
       return res.status(400).json({ error: 'Title and description are required' });
     }
-    
+
     const newGame = {
       title,
       description,
@@ -261,8 +262,8 @@ app.post('/api/games/upload', authenticateToken, authorizeDeveloper, async (req,
       cardType: 'default',
       animationType: 'rotate-flip'
     };
-    
-    
+
+
 
     const result = await gamesCollection.insertOne(newGame);
     const createdGame = {
@@ -289,22 +290,22 @@ app.put('/api/games/:id', authenticateToken, authorizeDeveloper, async (req, res
   try {
     const gameIdParam = req.params.id;
     const isValidObjectId = /^[0-9a-f]{24}$/i.test(gameIdParam);
-    
+
     if (!isValidObjectId) {
       return res.status(400).json({ error: 'Invalid game ID format' });
     }
-    
+
     const gameId = new ObjectId(gameIdParam);
     const game = await gamesCollection.findOne({ _id: gameId });
-    
+
     if (!game) {
       return res.status(404).json({ error: 'Game not found' });
     }
-    
+
     if (game.developerId.toString() !== req.user._id.toString()) {
       return res.status(403).json({ error: 'Unauthorized' });
     }
-    
+
     const {
       title,
       description,
@@ -316,7 +317,7 @@ app.put('/api/games/:id', authenticateToken, authorizeDeveloper, async (req, res
       features,
       developer
     } = req.body;
-    
+
     const updatedGame = {
       ...game,
       title: title || game.title,
@@ -330,18 +331,18 @@ app.put('/api/games/:id', authenticateToken, authorizeDeveloper, async (req, res
       developer: developer || game.developer,
       updatedAt: new Date()
     };
-    
+
     const result = await gamesCollection.updateOne(
       { _id: gameId },
       { $set: updatedGame }
     );
-    
+
     const responseGame = {
       ...updatedGame,
       averageRating: calculateAverageRating(updatedGame.ratings),
       ratingCount: updatedGame.ratings ? updatedGame.ratings.length : 0
     };
-    
+
     res.json({
       success: true,
       message: 'Game updated successfully',
@@ -358,22 +359,22 @@ app.delete('/api/games/:id', authenticateToken, authorizeDeveloper, async (req, 
   try {
     const gameIdParam = req.params.id;
     const isValidObjectId = /^[0-9a-f]{24}$/i.test(gameIdParam);
-    
+
     if (!isValidObjectId) {
       return res.status(400).json({ error: 'Invalid game ID format' });
     }
-    
+
     const gameId = new ObjectId(gameIdParam);
     const game = await gamesCollection.findOne({ _id: gameId });
-    
+
     if (!game) {
       return res.status(404).json({ error: 'Game not found' });
     }
-    
+
     if (game.developerId.toString() !== req.user._id.toString()) {
       return res.status(403).json({ error: 'Unauthorized' });
     }
-    
+
     await gamesCollection.deleteOne({ _id: gameId });
     res.json({ success: true, message: 'Game deleted successfully' });
   } catch (error) {
@@ -388,7 +389,7 @@ app.get('/api/developer/games', authenticateToken, authorizeDeveloper, async (re
     const games = await gamesCollection
       .find({ developerId: req.user._id })
       .toArray();
-    
+
     // Add calculated ratings
     const gamesWithRatings = games.map(game => ({
       ...game,
@@ -396,7 +397,7 @@ app.get('/api/developer/games', authenticateToken, authorizeDeveloper, async (re
       averageRating: calculateAverageRating(game.ratings),
       ratingCount: game.ratings ? game.ratings.length : 0
     }));
-    
+
     res.json(gamesWithRatings);
   } catch (error) {
     console.error('Error fetching developer games:', error);
@@ -404,70 +405,71 @@ app.get('/api/developer/games', authenticateToken, authorizeDeveloper, async (re
   }
 });
 
-// Add or update user rating for a game
+// Add or update user rating for a game (with optional comment)
 app.post('/api/games/:id/rate', async (req, res) => {
   try {
     const gameIdParam = req.params.id;
-    const { userId, rating } = req.body;
-    
+    const { userId, username, rating, comment } = req.body;
+
     if (!userId || rating === undefined) {
       return res.status(400).json({ error: 'userId and rating are required' });
     }
-    
+
     if (rating < 1 || rating > 5) {
       return res.status(400).json({ error: 'Rating must be between 1 and 5' });
     }
-    
+
     // Check if gameId is a valid MongoDB ObjectId
     const isValidObjectId = /^[0-9a-f]{24}$/i.test(gameIdParam);
     if (!isValidObjectId) {
       return res.status(400).json({ error: 'Invalid game ID format' });
     }
-    
+
     const gameId = new ObjectId(gameIdParam);
     const game = await gamesCollection.findOne({ _id: gameId });
-    
+
     if (!game) {
       return res.status(404).json({ error: 'Game not found' });
     }
-    
+
     // Initialize ratings array if it doesn't exist
     if (!game.ratings) {
       game.ratings = [];
     }
-    
+
     // Find if user already rated this game
     const existingRatingIndex = game.ratings.findIndex(r => r.userId === userId);
-    
+
+    const ratingEntry = {
+      userId,
+      username: username || 'Anonymous',
+      rating: parseFloat(rating),
+      comment: comment || '',
+      createdAt: new Date()
+    };
+
     if (existingRatingIndex > -1) {
       // Update existing rating
-      game.ratings[existingRatingIndex] = {
-        userId,
-        rating: parseFloat(rating),
-        createdAt: new Date()
-      };
+      game.ratings[existingRatingIndex] = ratingEntry;
     } else {
       // Add new rating
-      game.ratings.push({
-        userId,
-        rating: parseFloat(rating),
-        createdAt: new Date()
-      });
+      game.ratings.push(ratingEntry);
     }
-    
+
     // Update game in database
     await gamesCollection.updateOne(
       { _id: gameId },
       { $set: { ratings: game.ratings, updatedAt: new Date() } }
     );
-    
+
     const averageRating = calculateAverageRating(game.ratings);
-    
+
     res.json({
       success: true,
       message: 'Rating added successfully',
       averageRating: parseFloat(averageRating),
-      ratingCount: game.ratings.length
+      ratingCount: game.ratings.length,
+      ratings: game.ratings.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     });
   } catch (error) {
     console.error('Error adding rating:', error);
@@ -479,23 +481,23 @@ app.post('/api/games/:id/rate', async (req, res) => {
 app.get('/api/games/:id/ratings', async (req, res) => {
   try {
     const gameIdParam = req.params.id;
-    
+
     // Check if gameId is a valid MongoDB ObjectId
     const isValidObjectId = /^[0-9a-f]{24}$/i.test(gameIdParam);
     if (!isValidObjectId) {
       return res.status(400).json({ error: 'Invalid game ID format' });
     }
-    
+
     const gameId = new ObjectId(gameIdParam);
     const game = await gamesCollection.findOne({ _id: gameId });
-    
+
     if (!game) {
       return res.status(404).json({ error: 'Game not found' });
     }
-    
+
     const ratings = game.ratings || [];
     const averageRating = calculateAverageRating(ratings);
-    
+
     res.json({
       averageRating: parseFloat(averageRating),
       ratingCount: ratings.length,
@@ -513,41 +515,44 @@ app.get('/api/games/:id/ratings', async (req, res) => {
 app.post('/api/auth/register', async (req, res) => {
   try {
     const { email, password, username } = req.body;
-    
+
     if (!email || !password || !username) {
       return res.status(400).json({ error: 'Email, password, and username are required' });
     }
-    
+
     if (password.length < 6) {
       return res.status(400).json({ error: 'Password must be at least 6 characters' });
     }
-    
+
     // Check if user exists
     const existingUser = await usersCollection.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ error: 'Email already registered' });
     }
-    
-    // Create new user (in production, hash password with bcrypt)
+
+    // Hash password with bcrypt
+    const hashedPassword = await bcrypt.hash(password, 10);
     const token = `token-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     const newUser = {
       email,
       username,
-      password, // In production: hash with bcrypt
+      password: hashedPassword,
       token,
+      wishlist: [],
       createdAt: new Date(),
       role: 'user'
     };
-    
+
     const result = await usersCollection.insertOne(newUser);
-    
+
     res.json({
       success: true,
       message: 'Registration successful',
       user: {
         id: result.insertedId,
         email: newUser.email,
-        username: newUser.username
+        username: newUser.username,
+        role: newUser.role
       },
       token
     });
@@ -561,7 +566,7 @@ app.post('/api/auth/register', async (req, res) => {
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    
+
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
     }
@@ -582,23 +587,43 @@ app.post('/api/auth/login', async (req, res) => {
       }
       return res.status(401).json({ error: 'Invalid credentials' });
     }
-    
+
     // Find user by email
     const user = await usersCollection.findOne({ email });
-    
-    if (!user || user.password !== password) {
+
+    if (!user) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
-    
+
+    // Compare password — support both bcrypt hashed and legacy plain-text
+    let passwordMatch = false;
+    if (user.password.startsWith('$2b$') || user.password.startsWith('$2a$')) {
+      passwordMatch = await bcrypt.compare(password, user.password);
+    } else {
+      // Legacy plain-text password — compare directly, then auto-hash
+      passwordMatch = (user.password === password);
+      if (passwordMatch) {
+        const hashedPassword = await bcrypt.hash(password, 10);
+        await usersCollection.updateOne(
+          { _id: user._id },
+          { $set: { password: hashedPassword } }
+        );
+      }
+    }
+
+    if (!passwordMatch) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
     // Generate token
     const token = `token-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    
+
     // Update user token
     await usersCollection.updateOne(
       { _id: user._id },
       { $set: { token, lastLogin: new Date() } }
     );
-    
+
     res.json({
       success: true,
       message: 'Login successful',
@@ -644,9 +669,123 @@ app.get('/api/auth/me', authenticateToken, async (req, res) => {
   }
 });
 
+// ===== WISHLIST ROUTES =====
+
+// Toggle game in user's wishlist
+app.post('/api/wishlist/toggle', authenticateToken, async (req, res) => {
+  try {
+    const { gameId } = req.body;
+    if (!gameId) {
+      return res.status(400).json({ error: 'gameId is required' });
+    }
+
+    const user = await usersCollection.findOne({ _id: req.user._id });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const wishlist = user.wishlist || [];
+    const index = wishlist.indexOf(gameId);
+    let added = false;
+
+    if (index > -1) {
+      wishlist.splice(index, 1);
+    } else {
+      wishlist.push(gameId);
+      added = true;
+    }
+
+    await usersCollection.updateOne(
+      { _id: req.user._id },
+      { $set: { wishlist } }
+    );
+
+    res.json({ success: true, added, wishlist });
+  } catch (error) {
+    console.error('Error toggling wishlist:', error);
+    res.status(500).json({ error: 'Failed to update wishlist' });
+  }
+});
+
+// Get current user's wishlist (array of game IDs)
+app.get('/api/wishlist', authenticateToken, async (req, res) => {
+  try {
+    const user = await usersCollection.findOne({ _id: req.user._id });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    res.json({ wishlist: user.wishlist || [] });
+  } catch (error) {
+    console.error('Error fetching wishlist:', error);
+    res.status(500).json({ error: 'Failed to fetch wishlist' });
+  }
+});
+
+// Get full game objects for user's wishlist
+app.get('/api/wishlist/games', authenticateToken, async (req, res) => {
+  try {
+    const user = await usersCollection.findOne({ _id: req.user._id });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const wishlist = user.wishlist || [];
+    if (wishlist.length === 0) {
+      return res.json([]);
+    }
+
+    const objectIds = wishlist
+      .filter(id => /^[0-9a-f]{24}$/i.test(id))
+      .map(id => new ObjectId(id));
+
+    const games = await gamesCollection.find({ _id: { $in: objectIds } }).toArray();
+    const gamesWithRatings = games.map(game => ({
+      ...game,
+      id: game._id?.toString(),
+      averageRating: calculateAverageRating(game.ratings),
+      ratingCount: game.ratings ? game.ratings.length : 0
+    }));
+
+    res.json(gamesWithRatings);
+  } catch (error) {
+    console.error('Error fetching wishlist games:', error);
+    res.status(500).json({ error: 'Failed to fetch wishlist games' });
+  }
+});
+
+// ===== PASSWORD MIGRATION =====
+
+// One-time endpoint to hash all existing plain-text passwords
+app.post('/api/migrate-passwords', async (req, res) => {
+  try {
+    if (!dbConnected) {
+      return res.status(503).json({ error: 'Database not connected' });
+    }
+
+    const users = await usersCollection.find({}).toArray();
+    let migrated = 0;
+
+    for (const user of users) {
+      if (user.password && !user.password.startsWith('$2b$') && !user.password.startsWith('$2a$')) {
+        const hashedPassword = await bcrypt.hash(user.password, 10);
+        await usersCollection.updateOne(
+          { _id: user._id },
+          { $set: { password: hashedPassword } }
+        );
+        migrated++;
+      }
+    }
+
+    res.json({ success: true, message: `Migrated ${migrated} passwords`, total: users.length });
+  } catch (error) {
+    console.error('Error migrating passwords:', error);
+    res.status(500).json({ error: 'Migration failed' });
+  }
+});
+
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'Server is running', database: 'Connected' });
+  res.json({ status: 'Server is running', database: dbConnected ? 'Connected' : 'Disconnected' });
 });
 
 // Start server
@@ -654,4 +793,5 @@ app.listen(PORT, () => {
   console.log(`🚀 IndiePoint Backend Server running on http://localhost:${PORT}`);
   console.log(`📊 Games API: http://localhost:${PORT}/api/games`);
   console.log(`🔐 Auth API: http://localhost:${PORT}/api/auth`);
+  console.log(`❤️  Wishlist API: http://localhost:${PORT}/api/wishlist`);
 });

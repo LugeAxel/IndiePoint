@@ -564,13 +564,17 @@ const checkAuth = () => {
 const loadUserGames = async () => {
   try {
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    const response = await fetch(`${apiUrl}/api/games`);
+    // Use authenticated endpoint so each developer only sees their OWN games
+    const response = await fetch(`${apiUrl}/api/developer/games`, {
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+      }
+    });
     if (response.ok) {
       let games = await response.json();
-      // Ensure all games have 'id' field mapped from '_id' for consistency
       games = games.map(game => ({
         ...game,
-        id: game.id || game._id  // Use _id if id doesn't exist
+        id: game.id || game._id
       }));
       userGames.value = games;
     }

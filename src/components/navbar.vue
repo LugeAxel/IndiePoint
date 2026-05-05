@@ -38,10 +38,10 @@
             Home
           </router-link>
           <router-link
-            to="/games"
-            class="text-white hover:text-gray-100 font-medium transition-colors"
+            to="/wishlist"
+            class="text-white hover:text-gray-100 font-medium transition-colors flex items-center gap-1.5"
           >
-            Games
+            Wishlist
           </router-link>
           <router-link
             v-if="isLoggedIn && userRole === 'developer'"
@@ -69,15 +69,79 @@
             </button>
           </template>
 
-          <div v-else class="flex items-center space-x-4">
-            <span class="text-white font-semibold">{{ userName }}</span>
+          <!-- Profile Dropdown (Logged In) -->
+          <div v-else class="relative" ref="profileRef">
             <button
-              @click="handleLogout"
+              @click="showDropdown = !showDropdown"
               type="button"
-              class="px-4 py-2 rounded-full bg-red-600 text-white font-semibold hover:bg-red-700 transition-colors"
+              class="flex items-center gap-2.5 h-12 pl-2 pr-3 py-1 rounded-full transition-all duration-200 "
+              :class="showDropdown ? 'bg-white/40' : 'hover:bg-white/30'"
             >
-              Log out
+              <!-- Avatar with initial -->
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-md">
+                {{ userInitial }}
+              </div>
+              <span class="text-white font-semibold text-sm max-w-[90px] truncate">{{ userName }}</span>
+              <svg
+                class="w-3.5 h-3.5 text-white/70 transition-transform duration-200"
+                :class="{ 'rotate-180': showDropdown }"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+              </svg>
             </button>
+
+            <!-- Dropdown -->
+            <Transition name="dropdown">
+              <div v-if="showDropdown" class="profile-dropdown">
+                <!-- User header -->
+                <div class="px-4 py-3 border-b border-slate-700/60">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-md">
+                      {{ userInitial }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-white font-semibold text-sm truncate">{{ userName }}</p>
+                      <p class="text-slate-400 text-xs truncate">{{ userEmail }}</p>
+                      <span
+                        class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
+                        :class="userRole === 'developer'
+                          ? 'bg-purple-500/20 text-purple-300 border border-purple-400/30'
+                          : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'"
+                      >
+                        {{ userRole }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Links -->
+                <div class="py-1.5">
+                  <router-link to="/wishlist" class="dropdown-link" @click="showDropdown = false">
+                    <svg class="w-4 h-4 text-pink-400" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    My Wishlist
+                  </router-link>
+                  <router-link v-if="userRole === 'developer'" to="/developer" class="dropdown-link" @click="showDropdown = false">
+                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    Dashboard
+                  </router-link>
+                </div>
+
+                <!-- Logout -->
+                <div class="border-t border-slate-700/60 py-1.5">
+                  <button @click="handleLogout" type="button" class="dropdown-link dropdown-link-danger w-full text-left">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    Log out
+                  </button>
+                </div>
+              </div>
+            </Transition>
           </div>
         </div>
       </div>
@@ -86,18 +150,36 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
 const searchInput = ref('');
 const isLoggedIn = ref(false);
 const userName = ref('');
+const userEmail = ref('');
 const userRole = ref('user');
+const showDropdown = ref(false);
+const profileRef = ref(null);
+
+const userInitial = computed(() => {
+  return userName.value ? userName.value.charAt(0).toUpperCase() : '?';
+});
 
 onMounted(() => {
   checkAuth();
+  document.addEventListener('click', handleClickOutside);
 });
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickOutside);
+});
+
+const handleClickOutside = (e) => {
+  if (profileRef.value && !profileRef.value.contains(e.target)) {
+    showDropdown.value = false;
+  }
+};
 
 const checkAuth = () => {
   const user = localStorage.getItem('user');
@@ -105,6 +187,7 @@ const checkAuth = () => {
     isLoggedIn.value = true;
     const userData = JSON.parse(user);
     userName.value = userData.username || userData.email.split('@')[0];
+    userEmail.value = userData.email || '';
     userRole.value = userData.role || 'user';
   }
 };
@@ -119,6 +202,7 @@ const handleSearch = () => {
 };
 
 const handleLogout = async () => {
+  showDropdown.value = false;
   try {
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
     await fetch(`${apiUrl}/api/auth/logout`, {
@@ -139,5 +223,58 @@ const handleLogout = async () => {
 </script>
 
 <style scoped>
-/* Tailwind styles are applied via class names */
+/* Profile Dropdown */
+.profile-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 250px;
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(100, 116, 139, 0.3);
+  border-radius: 14px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  z-index: 100;
+}
+
+.dropdown-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+.dropdown-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.dropdown-link-danger {
+  color: rgba(248, 113, 113, 0.85);
+}
+.dropdown-link-danger:hover {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.1);
+}
+
+/* Dropdown animation */
+.dropdown-enter-active {
+  animation: ddIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dropdown-leave-active {
+  animation: ddIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) reverse;
+}
+@keyframes ddIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
 </style>

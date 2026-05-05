@@ -4,6 +4,7 @@ import Description from '../page/description.vue';
 import Login from '../page/login.vue';
 import Signup from '../page/signup.vue';
 import Developer from '../page/developer.vue';
+import Wishlist from '../page/wishlist.vue';
 
 const routes = [
   {
@@ -35,6 +36,12 @@ const routes = [
     name: 'Developer',
     component: Developer,
     meta: { title: 'Developer Dashboard - IndiePoint' }
+  },
+  {
+    path: '/wishlist',
+    name: 'Wishlist',
+    component: Wishlist,
+    meta: { title: 'My Wishlist - IndiePoint' }
   }
 ];
 
@@ -43,7 +50,7 @@ const router = createRouter({
   routes
 });
 
-// Route guard: Protect developer route
+// Route guard: Protect developer route and wishlist route
 router.beforeEach((to, from, next) => {
   if (to.name === 'Developer') {
     const user = localStorage.getItem('user');
@@ -58,6 +65,15 @@ router.beforeEach((to, from, next) => {
       // Not a developer, redirect to home
       alert('❌ Access Denied: Developer access required. Only developers can access this page.');
       next({ name: 'Gallery' });
+      return;
+    }
+  }
+
+  if (to.name === 'Wishlist') {
+    const user = localStorage.getItem('user');
+    if (!user) {
+      // Not logged in, redirect to login
+      next({ name: 'Login' });
       return;
     }
   }

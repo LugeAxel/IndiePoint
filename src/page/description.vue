@@ -145,7 +145,7 @@
         </div>
       </div>
 
-      <!-- Rating Section -->
+      <!-- Rating and Comments Section -->
       <div class="bg-linear-to-r from-slate-800/40 to-slate-700/40 backdrop-blur-md border border-slate-700/50 rounded-xl p-6 hover:border-slate-600 transition-all duration-300 mb-12">
         <h2 class="text-xl font-semibold mb-4">Rate This Game</h2>
         <div v-if="!isLoggedIn" class="bg-slate-700/50 border border-slate-600 rounded-lg p-4 mb-4">
@@ -158,12 +158,13 @@
           </button>
         </div>
         <div v-else class="space-y-4">
+          <!-- Star Rating -->
           <div class="flex items-center gap-4">
             <div class="flex gap-1">
               <button
                 v-for="star in 5"
                 :key="star"
-                @click="submitRating(star)"
+                @click="userRating = star"
                 :class="[
                   'text-4xl transition-all duration-200',
                   userRating >= star ? 'text-yellow-400 scale-110' : 'text-slate-600 hover:text-yellow-300'
@@ -175,12 +176,86 @@
             <div v-if="userRating > 0">
               <div class="text-2xl font-bold text-yellow-400">{{ userRating }}/5</div>
             </div>
-            <div v-if="ratingSubmitting" class="ml-auto text-sm text-slate-400">Saving...</div>
-            <div v-else-if="ratingSubmitted" class="ml-auto text-sm text-green-400">✓ Rating saved</div>
+          </div>
+
+          <!-- Comment Input -->
+          <div class="space-y-2">
+            <label class="block text-sm text-slate-300">Add a comment (optional)</label>
+            <textarea
+              v-model="userComment"
+              placeholder="Share your thoughts about this game..."
+              class="w-full bg-slate-700/40 border border-slate-600/50 rounded-lg p-3 text-white placeholder-slate-500 focus:outline-none focus:border-slate-500 resize-none"
+              rows="3"
+            ></textarea>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="flex gap-2">
+            <button
+              @click="submitRating"
+              :disabled="userRating === 0 || ratingSubmitting"
+              :class="[
+                'px-6 py-2 rounded-lg font-semibold transition-all duration-200',
+                userRating === 0 
+                  ? 'bg-slate-600 text-slate-400 cursor-not-allowed'
+                  : 'bg-green-600 hover:bg-green-700 text-white active:scale-95'
+              ]"
+            >
+              {{ ratingSubmitting ? 'Saving...' : 'Submit Rating' }}
+            </button>
+            <div v-if="ratingSubmitted" class="flex items-center gap-2 text-green-400">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Rating saved
+            </div>
           </div>
         </div>
+
+        <!-- Stats -->
         <div class="mt-4 pt-4 border-t border-slate-700">
           <p class="text-sm text-slate-400">Average rating: <span class="text-yellow-400 font-bold">{{ (game.averageRating || 0) }}</span>/5 from <span class="text-white font-semibold">{{ game.ratingCount || 0 }}</span> players</p>
+        </div>
+      </div>
+
+      <!-- Comments and Reviews Section -->
+      <div v-if="game.ratings && game.ratings.length > 0" class="bg-linear-to-r from-slate-800/40 to-slate-700/40 backdrop-blur-md border border-slate-700/50 rounded-xl p-6 hover:border-slate-600 transition-all duration-300">
+        <h2 class="text-xl font-semibold mb-6">Player Reviews ({{ game.ratings.length }})</h2>
+        <div class="space-y-4">
+          <div 
+            v-for="(rating, index) in game.ratings.slice().reverse()"
+            :key="index"
+            class="bg-slate-700/30 border border-slate-600/30 rounded-lg p-4 space-y-2 hover:border-slate-600 transition-colors"
+          >
+            <!-- Header with user and rating -->
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-linear-to-br from-blue-400 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+                  {{ rating.username ? rating.username.charAt(0).toUpperCase() : '?' }}
+                </div>
+                <div>
+                  <p class="font-semibold text-white">{{ rating.username || 'Anonymous' }}</p>
+                  <p class="text-xs text-slate-500">
+                    {{ formatDate(rating.createdAt) }}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 bg-yellow-500 text-slate-900 px-2 py-1 rounded-lg font-bold text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                {{ rating.rating }}/5
+              </div>
+            </div>
+
+            <!-- Comment -->
+            <div v-if="rating.comment" class="text-slate-300 leading-relaxed">
+              {{ rating.comment }}
+            </div>
+            <div v-else class="text-slate-500 italic text-sm">
+              No comment provided
+            </div>
+          </div>
         </div>
       </div>
 
@@ -207,12 +282,26 @@ const route = useRoute();
 const game = ref(null);
 const loading = ref(true);
 const userRating = ref(0);
+const userComment = ref('');
 const ratingSubmitting = ref(false);
 const ratingSubmitted = ref(false);
 
 const isLoggedIn = computed(() => {
   return !!localStorage.getItem('user');
 });
+
+const getAuthToken = () => {
+  const user = localStorage.getItem('user');
+  if (user) {
+    try {
+      const userData = JSON.parse(user);
+      return userData.token;
+    } catch (e) {
+      return null;
+    }
+  }
+  return null;
+};
 
 const getUserId = () => {
   const user = localStorage.getItem('user');
@@ -225,6 +314,36 @@ const getUserId = () => {
     }
   }
   return null;
+};
+
+const getUsername = () => {
+  const user = localStorage.getItem('user');
+  if (user) {
+    try {
+      const userData = JSON.parse(user);
+      return userData.username || userData.email;
+    } catch (e) {
+      return null;
+    }
+  }
+  return null;
+};
+
+const formatDate = (dateString) => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now - date;
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return 'just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  
+  return date.toLocaleDateString();
 };
 
 onMounted(async () => {
@@ -245,31 +364,38 @@ onMounted(async () => {
   }
 });
 
-const submitRating = async (rating) => {
+const submitRating = async () => {
   if (!isLoggedIn.value) {
     router.push('/login');
     return;
   }
 
-  userRating.value = rating;
+  if (userRating.value === 0) {
+    alert('Please select a rating');
+    return;
+  }
+
   ratingSubmitting.value = true;
   ratingSubmitted.value = false;
 
   try {
     const userId = getUserId();
+    const username = getUsername();
     if (!userId) {
       throw new Error('User not authenticated');
     }
 
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    const response = await fetch(`${apiUrl}/api/games/${game.value._id}/rate`, {
+    const response = await fetch(`${apiUrl}/api/games/${game.value._id || game.value.id}/rate`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         userId,
-        rating
+        username,
+        rating: userRating.value,
+        comment: userComment.value
       })
     });
 
@@ -283,15 +409,19 @@ const submitRating = async (rating) => {
     if (game.value) {
       game.value.averageRating = data.averageRating;
       game.value.ratingCount = data.ratingCount;
+      game.value.ratings = data.ratings || [];
     }
 
     ratingSubmitted.value = true;
+    userRating.value = 0;
+    userComment.value = '';
+    
     setTimeout(() => {
       ratingSubmitted.value = false;
     }, 2000);
   } catch (error) {
     console.error('Error submitting rating:', error);
-    userRating.value = 0;
+    alert('Failed to submit rating. Please try again.');
   } finally {
     ratingSubmitting.value = false;
   }
