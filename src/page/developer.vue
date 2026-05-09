@@ -1,21 +1,18 @@
 <template>
-  <div class="min-h-screen bg-linear-to-brom-slate-900 to-slate-800">
+  <div class="min-h-screen bg-slate-900">
     <!-- Header -->
-    <div class="bg-linear-to-r from-blue-600 via-purple-600 to-purple-700 shadow-xl">
+    <div class="bg-slate-700 border border-slate-600 shadow-xl">
       <div class="max-w-7xl mx-auto px-4 py-10">
         <div class="flex justify-between items-center">
           <div>
             <h1 class="text-4xl font-bold text-white flex items-center gap-3">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-7 h-7 opacity-90">
-                <path d="M6 7a4 4 0 00-4 4v2a4 4 0 004 4h1a3 3 0 006 0h1a4 4 0 004-4v-2a4 4 0 00-4-4H6zm2 4h2v2H8v-2zm6 0h2v2h-2v-2zm-6-4h2v2H8V7zm6 0h2v2h-2V7z" />
-              </svg>
               <span>Publisher Dashboard</span>
             </h1>
             <p class="text-blue-100 mt-2">Build, manage, and publish your indie games</p>
           </div>
           <button
             @click="showUploadModal = true"
-            class="bg-white hover:bg-blue-50 text-purple-600 font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl flex items-center gap-3"
+            class="bg-white hover:bg-blue-50 text-slate-700 font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl flex items-center gap-3"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -41,33 +38,33 @@
     <div class="max-w-7xl mx-auto px-4 py-8">
       <!-- Enhanced Stats Section -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
-        <div class="bg-linear-to-br from-blue-600 to-blue-700 rounded-xl p-6 border border-blue-500 shadow-lg">
+        <div class="bg-linear-to-br bg-slate-200 rounded-xl p-6 border border-slate-500 shadow-lg">
           <div class="flex justify-between items-start">
             <div>
-              <p class="text-blue-100 text-sm font-semibold uppercase tracking-wider">Total Games</p>
-              <p class="text-4xl font-bold text-white mt-3">{{ userGames.length }}</p>
-              <p class="text-blue-200 text-xs mt-2">Published titles</p>
+              <p class="text-slate-700 text-sm font-semibold uppercase tracking-wider">Total Games</p>
+              <p class="text-4xl font-bold text-slate-700 mt-3">{{ userGames.length }}</p>
+              <p class="text-slate-700 text-xs mt-2">Published titles</p>
             </div>
-            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="#fff" d="M17 4c1.106 0 1.955.843 2.584 1.75l.213.321l.195.32q.093.157.178.308c.787 1.407 1.472 3.244 1.925 5.059c.45 1.801.699 3.682.54 5.161C22.475 18.404 21.71 20 20 20c-1.534 0-2.743-.82-3.725-1.621l-1.11-.931C14.242 16.692 13.232 16 12 16s-2.243.692-3.164 1.448l-1.11.93C6.742 19.18 5.533 20 4 20c-1.711 0-2.476-1.596-2.635-3.081c-.158-1.48.09-3.36.54-5.161c.453-1.815 1.138-3.652 1.925-5.059l.178-.309l.195-.319l.213-.321C5.045 4.843 5.894 4 7 4c.51 0 1.017.124 1.515.27l.593.182q.147.045.292.086c.865.248 1.75.462 2.6.462s1.735-.214 2.6-.462l.885-.267C15.983 4.124 16.49 4 17 4M8.5 8a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5m7 0a1 1 0 0 0-1 1v.5H14a1 1 0 1 0 0 2h.5v.5a1 1 0 1 0 2 0v-.5h.5a1 1 0 1 0 0-2h-.5V9a1 1 0 0 0-1-1m-7 2a.5.5 0 1 1 0 1a.5.5 0 0 1 0-1"/></g></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 12 12"><path fill="#2c2c2c" d="M1 12h2v-1h5v1h2v-1h1V6h-1V5H9V4H6V2H5v2H2v1H1v1H0v5h1Zm2-3V8H2V7h1V6h1v1h1v1H4v1Zm4 0V8H6V7h1V6h1v1h1v1H8v1Zm0-1h1V7H7ZM4 2h1V1H4Zm0 0"/></svg>
           </div>
         </div>
-        <div class="bg-linear-to-br from-purple-600 to-purple-700 rounded-xl p-6 border border-purple-500 shadow-lg">
+        <div class="bg-slate-200 rounded-xl p-6 border border-slate-600 shadow-lg">
           <div class="flex justify-between items-start">
             <div>
-              <p class="text-purple-100 text-sm font-semibold uppercase tracking-wider">Total Downloads</p>
-              <p class="text-4xl font-bold text-white mt-3">{{ totalDownloads.toLocaleString() }}</p>
-              <p class="text-purple-200 text-xs mt-2">All games combined</p>
+              <p class="text-slate-700 text-sm font-semibold uppercase tracking-wider">Total Downloads</p>
+              <p class="text-4xl font-bold text-slate-700 mt-3">{{ totalDownloads.toLocaleString() }}</p>
+              <p class="text-slate-700 text-xs mt-2">All games combined</p>
             </div>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-white opacity-95" viewBox="0 0 24 24" fill="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-slate-900 opacity-95" viewBox="0 0 24 24" fill="currentColor">
               <path d="M3 3h2v18H3V3zm6 6h2v12H9V9zm6-4h2v16h-2V5zm6 8h2v8h-2v-8z" />
             </svg>
           </div>
         </div>
-        <div class="bg-linear-to-br from-pink-600 to-pink-700 rounded-xl p-6 border border-pink-500 shadow-lg">
+        <div class="bg-slate-200 rounded-xl p-6 border border-slate-600 shadow-lg">
           <div class="flex justify-between items-start">
             <div>
-              <p class="text-pink-100 text-sm font-semibold uppercase tracking-wider">Avg Rating</p>
-              <p class="text-4xl font-bold text-white mt-3">
+              <p class="text-slate-700 text-sm font-semibold uppercase tracking-wider">Avg Rating</p>
+              <p class="text-4xl font-bold text-slate-700 mt-3">
                 <span class="flex items-center gap-2">
                   <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-400" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 .587l3.668 7.568L24 9.748l-6 5.854L19.335 24 12 20.201 4.665 24 6 15.602 0 9.748l8.332-1.593L12 .587z" />
@@ -75,21 +72,21 @@
                   <span>{{ averageRating }}</span>
                 </span>
               </p>
-              <p class="text-pink-200 text-xs mt-2">Community score</p>
+              <p class="text-slate-700 text-xs mt-2">Community score</p>
             </div>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-white opacity-95" viewBox="0 0 24 24" fill="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-slate-900 opacity-95" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 .587l3.668 7.568L24 9.748l-6 5.854L19.335 24 12 20.201 4.665 24 6 15.602 0 9.748l8.332-1.593L12 .587z" />
             </svg>
           </div>
         </div>
-        <div class="bg-linear-to-br from-green-600 to-green-700 rounded-xl p-6 border border-green-500 shadow-lg">
+        <div class="bg-slate-200 rounded-xl p-6 border border-slate-600 shadow-lg">
           <div class="flex justify-between items-start">
             <div>
-              <p class="text-green-100 text-sm font-semibold uppercase tracking-wider">Top Rated</p>
-              <p class="text-4xl font-bold text-white mt-3">{{ topRatedCount }}</p>
-              <p class="text-green-200 text-xs mt-2">Games rated 4.0+</p>
+              <p class="text-slate-700 text-sm font-semibold uppercase tracking-wider">Top Rated</p>
+              <p class="text-4xl font-bold text-slate-700 mt-3">{{ topRatedCount }}</p>
+              <p class="text-slate-700 text-xs mt-2">Games rated 4.0+</p>
             </div>
-            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24"><path fill="#fff" d="m23 12l-2.44-2.79l.34-3.69l-3.61-.82l-1.89-3.2L12 2.96L8.6 1.5L6.71 4.69L3.1 5.5l.34 3.7L1 12l2.44 2.79l-.34 3.7l3.61.82L8.6 22.5l3.4-1.47l3.4 1.46l1.89-3.19l3.61-.82l-.34-3.69zM9.38 16.01L7 13.61a.996.996 0 0 1 0-1.41l.07-.07c.39-.39 1.03-.39 1.42 0l1.61 1.62l5.15-5.16c.39-.39 1.03-.39 1.42 0l.07.07c.39.39.39 1.02 0 1.41l-5.92 5.94c-.41.39-1.04.39-1.44 0"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-slate-900 opacity-95" width="50" height="50" viewBox="0 0 24 24"><path fill="#2c2c2c" d="m23 12l-2.44-2.79l.34-3.69l-3.61-.82l-1.89-3.2L12 2.96L8.6 1.5L6.71 4.69L3.1 5.5l.34 3.7L1 12l2.44 2.79l-.34 3.7l3.61.82L8.6 22.5l3.4-1.47l3.4 1.46l1.89-3.19l3.61-.82l-.34-3.69zM9.38 16.01L7 13.61a.996.996 0 0 1 0-1.41l.07-.07c.39-.39 1.03-.39 1.42 0l1.61 1.62l5.15-5.16c.39-.39 1.03-.39 1.42 0l.07.07c.39.39.39 1.02 0 1.41l-5.92 5.94c-.41.39-1.04.39-1.44 0"/></svg>
           </div>
         </div>
       </div>
@@ -100,7 +97,7 @@
           v-model="searchQuery"
           type="text"
           placeholder="Search your games..."
-          class="flex-1 px-4 py-3 rounded-lg bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
+          class="flex-1 px-4 py-3 rounded-lg bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200 transition"
         />
         <button
           @click="viewMode = viewMode === 'table' ? 'card' : 'table'"
@@ -192,7 +189,7 @@
 
       <!-- Games Card View -->
       <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div v-for="game in filteredGames" :key="game.id" class="bg-slate-700 rounded-lg overflow-hidden border border-slate-600 hover:border-purple-500 transition shadow-lg hover:shadow-xl">
+        <div v-for="game in filteredGames" :key="game.id" class="bg-slate-700 rounded-lg overflow-hidden border border-slate-600 hover:border-slate-200 transition shadow-lg hover:shadow-xl">
           <img :src="game.image" :alt="game.title" class="w-full h-40 object-cover">
           <div class="p-4">
             <h3 class="text-lg font-bold text-white">{{ game.title }}</h3>
@@ -254,9 +251,9 @@
       v-if="showUploadModal"
       class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 backdrop-blur-sm"
     >
-      <div class="bg-slate-700 rounded-xl max-w-3xl w-full max-h-[95vh] overflow-y-auto shadow-2xl">
+      <div class="bg-slate-700 rounded-xl max-w-7xl w-full h-[95vh] flex flex-col shadow-2xl overflow-hidden">
         <!-- Modal Header -->
-          <div class="sticky top-0 bg-linear-to-r from-blue-600 to-purple-600 border-b border-purple-500 px-6 py-6 flex justify-between items-center">
+          <div class="sticky top-0 z-50 bg-linear-to-r from-blue-600 to-green-600 border-b border-green-500 px-6 py-6 flex justify-between items-center">
           <div>
             <h2 class="text-3xl font-bold text-white flex items-center gap-3">
               <template v-if="editingGame">
@@ -283,22 +280,37 @@
         </div>
 
         <!-- Modal Content -->
-        <form @submit.prevent="submitGame" class="p-8 space-y-6">
-          <!-- Basic Info Section -->
+        <div class="flex flex-col xl:flex-row flex-1 overflow-hidden">
+          <!-- Form Section -->
+          <form @submit.prevent="submitGame" class="flex-1 p-8 space-y-6 overflow-y-auto custom-scrollbar">
+            <!-- Basic Info Section -->
           <div class="border-b border-slate-600 pb-6">
             <h3 class="text-lg font-bold text-white mb-4">Game Information</h3>
             
-            <!-- Game Title -->
-            <div class="mb-4">
-              <label class="block text-sm font-semibold text-slate-300 mb-2">Game Title *</label>
-              <input
-                v-model="gameForm.title"
-                type="text"
-                required
-                maxlength="100"
-                placeholder="e.g., Spiritwell Adventures"
-                class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
-              />
+            <!-- Game Title & Category -->
+            <div class="flex gap-4 mb-4">
+              <div class="flex-1">
+                <label class="block text-sm font-semibold text-slate-300 mb-2">Game Title *</label>
+                <input
+                  v-model="gameForm.title"
+                  type="text"
+                  required
+                  maxlength="100"
+                  placeholder="e.g., Spiritwell Adventures"
+                  class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 transition"
+                />
+              </div>
+              <div class="flex-1">
+                <label class="block text-sm font-semibold text-slate-300 mb-2">Category *</label>
+                <select
+                  v-model="gameForm.category"
+                  required
+                  class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white focus:outline-none focus:ring-2 focus:ring-green-500 transition"
+                >
+                  <option value="" disabled>Select a category</option>
+                  <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+                </select>
+              </div>
             </div>
 
             <!-- Description -->
@@ -310,9 +322,31 @@
                 maxlength="2000"
                 placeholder="Describe your game, what makes it unique, and why players should play it..."
                 rows="4"
-                class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition resize-none"
+                class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 transition resize-none"
               ></textarea>
               <p class="text-xs text-slate-400 mt-1">{{ gameForm.description.length }}/2000 characters</p>
+            </div>
+
+            <!-- Description GIF -->
+            <div class="mt-4">
+              <label class="block text-sm font-semibold text-slate-300 mb-2">Description GIF (Optional)</label>
+              <div class="bg-slate-600 border border-slate-500 rounded-lg p-4 flex items-center gap-4">
+                <div class="flex-1 overflow-hidden">
+                  <p v-if="gameForm.descriptionGif" class="text-white text-sm truncate">{{ gameForm.descriptionGif }}</p>
+                  <p v-else class="text-slate-400 text-sm italic">No GIF selected</p>
+                </div>
+                <input
+                  type="file"
+                  accept="image/gif"
+                  @change="handleDescriptionGifUpload"
+                  class="hidden"
+                  id="descGifInput"
+                />
+                <label for="descGifInput" class="cursor-pointer bg-slate-700 hover:bg-slate-500 text-white px-4 py-2 rounded font-semibold text-sm transition">
+                  Choose GIF
+                </label>
+                <button v-if="gameForm.descriptionGif" @click.prevent="gameForm.descriptionGif = ''" class="text-red-400 hover:text-red-300 ml-2">✕</button>
+              </div>
             </div>
           </div>
 
@@ -320,38 +354,134 @@
           <div class="border-b border-slate-600 pb-6">
             <h3 class="text-lg font-bold text-white mb-4">Pricing & Media</h3>
             
-            <div class="grid grid-cols-2 gap-4 mb-4">
-              <div>
-                <label class="block text-sm font-semibold text-slate-300 mb-2">Price *</label>
-                <input
-                  v-model="gameForm.price"
-                  type="text"
-                  required
-                  maxlength="20"
-                  pattern="^(FREE|\$\d+(\.\d{2})?)$"
-                  title="Enter 'FREE' or a price like '$9.99'"
-                  placeholder="$9.99 or FREE"
-                  class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
-                />
+            <div class="mb-6">
+              <label class="block text-sm font-semibold text-slate-300 mb-3">Pricing Model *</label>
+              <div class="space-y-3">
+                <!-- Free Option -->
+                <label class="flex items-start gap-3 p-4 bg-slate-600 rounded-lg cursor-pointer hover:bg-slate-500 transition border-2" :class="gameForm.pricingType === 'free' ? 'border-green-500' : 'border-transparent'">
+                  <input
+                    v-model="gameForm.pricingType"
+                    type="radio"
+                    value="free"
+                    class="w-4 h-4 rounded mt-1"
+                  />
+                  <div>
+                    <p class="text-white font-medium">Free Download</p>
+                    <p class="text-xs text-slate-400 mt-1">Players can download your game for free</p>
+                  </div>
+                </label>
+                
+                <!-- Donation Option -->
+                <label class="flex items-start gap-3 p-4 bg-slate-600 rounded-lg cursor-pointer hover:bg-slate-500 transition border-2" :class="gameForm.pricingType === 'donation' ? 'border-green-500' : 'border-transparent'">
+                  <input
+                    v-model="gameForm.pricingType"
+                    type="radio"
+                    value="donation"
+                    class="w-4 h-4 rounded mt-1"
+                  />
+                  <div class="flex-1">
+                    <p class="text-white font-medium">Donation (Pay What You Want)</p>
+                    <p class="text-xs text-slate-400 mt-1">Players can download for free, but you suggest a minimum donation</p>
+                    <input
+                      v-if="gameForm.pricingType === 'donation'"
+                      v-model="gameForm.donationMinimum"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="Suggested minimum (e.g., $2.00) - optional"
+                      class="w-full mt-2 px-3 py-2 rounded-lg bg-slate-700 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 transition text-sm"
+                    />
+                  </div>
+                </label>
+                
+                <!-- Must Pay Option -->
+                <label class="flex items-start gap-3 p-4 bg-slate-600 rounded-lg cursor-pointer hover:bg-slate-500 transition border-2" :class="gameForm.pricingType === 'must-pay' ? 'border-green-500' : 'border-transparent'">
+                  <input
+                    v-model="gameForm.pricingType"
+                    type="radio"
+                    value="must-pay"
+                    class="w-4 h-4 rounded mt-1"
+                  />
+                  <div class="flex-1">
+                    <p class="text-white font-medium">Paid Game</p>
+                    <p class="text-xs text-slate-400 mt-1">Players must purchase your game to download</p>
+                    <input
+                      v-if="gameForm.pricingType === 'must-pay'"
+                      v-model="gameForm.price"
+                      type="number"
+                      min="0.99"
+                      step="0.01"
+                      required
+                      placeholder="$9.99"
+                      class="w-full mt-2 px-3 py-2 rounded-lg bg-slate-700 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 transition text-sm"
+                    />
+                  </div>
+                </label>
               </div>
-              <div>
-                <label class="block text-sm font-semibold text-slate-300 mb-2">ESRB Rating *</label>
-                <select
-                  v-model="gameForm.esrb"
-                  class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-300 mb-2">ESRB Rating *</label>
+              <div class="grid grid-cols-5 gap-2">
+                <div 
+                  v-for="opt in esrbOptions" 
+                  :key="opt.value"
+                  @click="gameForm.esrb = opt.value"
+                  class="flex flex-col items-center p-2 rounded-lg border-2 cursor-pointer transition-all hover:bg-slate-600"
+                  :class="gameForm.esrb === opt.value ? 'border-green-500 bg-slate-600 shadow-lg' : 'border-slate-600 bg-slate-700'"
                 >
-                  <option>E (Everyone)</option>
-                  <option>T (Teens)</option>
-                  <option>M (Mature)</option>
-                  <option>AO (Adults Only)</option>
-                </select>
+                  <img :src="opt.img" :alt="opt.label" class="h-12 w-auto object-contain mb-1">
+                  <span class="text-[10px] text-white font-bold text-center leading-tight">{{ opt.value }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Game File Upload -->
+            <div class="mb-6">
+              <label class="block text-sm font-semibold text-slate-300 mb-2">Game File (.exe, .apk) *</label>
+              <div class="bg-slate-600 border border-slate-500 rounded-lg p-4 flex items-center gap-4">
+                <div class="flex-1 overflow-hidden">
+                  <p v-if="gameForm.fileName" class="text-white font-medium truncate">{{ gameForm.fileName }}</p>
+                  <p v-else class="text-slate-400 text-sm italic">No file selected</p>
+                  <p v-if="gameForm.fileSize" class="text-xs text-slate-400">{{ formatFileSize(gameForm.fileSize) }}</p>
+                </div>
+                <input
+                  type="file"
+                  accept=".exe,.apk,.zip"
+                  @change="handleFileUpload"
+                  class="hidden"
+                  id="gameFileInput"
+                />
+                <label for="gameFileInput" class="cursor-pointer bg-slate-700 hover:bg-slate-500 text-white px-4 py-2 rounded font-semibold text-sm transition">
+                  {{ gameForm.fileName ? 'Change File' : 'Choose File' }}
+                </label>
+              </div>
+              <div class="mt-2 flex gap-4">
+                <div class="flex-1">
+                  <label class="block text-xs text-slate-400 mb-1">Version</label>
+                  <input
+                    v-model="gameForm.version"
+                    type="text"
+                    placeholder="1.0.0"
+                    class="w-full px-3 py-2 rounded bg-slate-700 border border-slate-500 text-white text-sm"
+                  />
+                </div>
+                <div class="flex-1">
+                  <label class="block text-xs text-slate-400 mb-1">External Download URL (Optional)</label>
+                  <input
+                    v-model="gameForm.fileUrl"
+                    type="url"
+                    placeholder="https://..."
+                    class="w-full px-3 py-2 rounded bg-slate-700 border border-slate-500 text-white text-sm"
+                  />
+                </div>
               </div>
             </div>
 
             <!-- Game Image -->
-            <div>
+            <div class="mb-6">
               <label class="block text-sm font-semibold text-slate-300 mb-2">Game Image (Cover) *</label>
-              <div class="border-2 border-dashed border-slate-500 rounded-lg p-6 text-center hover:border-purple-500 transition cursor-pointer">
+              <div class="border-2 border-dashed border-slate-500 rounded-lg p-6 text-center hover:border-green-500 transition cursor-pointer">
                 <input
                   type="file"
                   accept="image/*"
@@ -359,7 +489,7 @@
                   class="hidden"
                   id="imageInput"
                 />
-                  <label for="imageInput" class="cursor-pointer block">
+                <label for="imageInput" class="cursor-pointer block">
                   <img v-if="gameForm.image" :src="gameForm.image" :alt="gameForm.title" class="w-full h-40 object-cover rounded mb-2">
                   <p v-else class="text-slate-400 mb-2 flex items-center justify-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -372,11 +502,36 @@
               </div>
             </div>
 
+            <!-- Description Background Image -->
+            <div class="mb-6">
+              <label class="block text-sm font-semibold text-slate-300 mb-2">Description Background (Optional, 9:16 ratio)</label>
+              <div class="border-2 border-dashed border-slate-500 rounded-lg p-6 text-center hover:border-green-500 transition cursor-pointer">
+                <input
+                  type="file"
+                  accept="image/*"
+                  @change="handleDescriptionBgUpload"
+                  class="hidden"
+                  id="descBgInput"
+                />
+                <label for="descBgInput" class="cursor-pointer block">
+                  <img v-if="gameForm.descriptionBg" :src="gameForm.descriptionBg" alt="Description Background" class="w-32 h-56 mx-auto object-cover rounded mb-2 shadow-lg">
+                  <p v-else class="text-slate-400 mb-2 flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M4 7h4l2-3h4l2 3h4v11a2 2 0 01-2 2H6a2 2 0 01-2-2V7zm8 3a3 3 0 100 6 3 3 0 000-6z"/>
+                    </svg>
+                    <span>Click to upload background</span>
+                  </p>
+                  <p class="text-xs text-slate-400">Recommended: 1080x1920px (9:16 ratio)</p>
+                </label>
+                <button v-if="gameForm.descriptionBg" @click.prevent="gameForm.descriptionBg = ''" class="mt-3 text-red-400 hover:text-red-300 text-sm font-semibold">Remove Background</button>
+              </div>
+            </div>
+
             <!-- Gallery Images -->
             <div>
-              <label class="block text-sm font-semibold text-slate-300 mb-2">Gallery Images (up to 3 images, stored as URLs)</label>
+              <label class="block text-sm font-semibold text-slate-300 mb-2">Gallery Images (up to 6 images, stored as URLs)</label>
               <div class="space-y-3">
-                <div class="border-2 border-dashed border-slate-500 rounded-lg p-6 text-center hover:border-purple-500 transition cursor-pointer">
+                <div class="border-2 border-dashed border-slate-500 rounded-lg p-6 text-center hover:border-green-500 transition cursor-pointer">
                   <input
                     type="file"
                     accept="image/*"
@@ -392,7 +547,7 @@
                       </svg>
                       <span>Click to add gallery images</span>
                     </p>
-                    <p class="text-xs text-slate-400 mt-1">{{ gameForm.gallery.length }}/3 images added</p>
+                    <p class="text-xs text-slate-400 mt-1">{{ gameForm.gallery.length }}/6 images added</p>
                   </label>
                 </div>
                 <div v-if="gameForm.gallery.length > 0" class="grid grid-cols-3 gap-2">
@@ -415,6 +570,25 @@
           <div class="border-b border-slate-600 pb-6">
             <h3 class="text-lg font-bold text-white mb-4">Platforms & Details</h3>
             
+            <!-- Card Background Color -->
+            <div class="mb-6">
+              <label class="block text-sm font-semibold text-slate-300 mb-3">Card Background Color</label>
+              <div class="flex items-center gap-3 flex-wrap">
+                <button 
+                  v-for="color in themeColors" 
+                  :key="color.class"
+                  type="button"
+                  @click="gameForm.bgColor = color.class"
+                  class="w-10 h-10 rounded-full cursor-pointer border-2 transition-all transform hover:scale-110"
+                  :class="[
+                    color.bgClass, 
+                    gameForm.bgColor === color.class ? 'border-white scale-110 shadow-[0_0_15px_rgba(255,255,255,0.3)]' : 'border-transparent opacity-80 hover:opacity-100'
+                  ]"
+                  :title="color.name"
+                ></button>
+              </div>
+            </div>
+
             <!-- Platforms -->
             <div class="mb-6">
               <label class="block text-sm font-semibold text-slate-300 mb-3">Available Platforms</label>
@@ -448,19 +622,6 @@
                 </label>
               </div>
             </div>
-
-            <!-- Developer Info -->
-            <div>
-              <label class="block text-sm font-semibold text-slate-300 mb-2">Developer/Studio Name</label>
-              <input
-                v-model="gameForm.developer"
-                type="text"
-                required
-                maxlength="50"
-                placeholder="Your studio name"
-                class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
-              />
-            </div>
           </div>
 
           <!-- Features Section -->
@@ -473,6 +634,28 @@
               class="w-full px-4 py-3 rounded-lg bg-slate-600 border border-slate-500 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition resize-none font-mono text-sm"
             ></textarea>
             <p class="text-xs text-slate-400 mt-1">One feature per line</p>
+
+            <!-- Features GIF -->
+            <div class="mt-4">
+              <label class="block text-sm font-semibold text-slate-300 mb-2">Features GIF (Optional)</label>
+              <div class="bg-slate-600 border border-slate-500 rounded-lg p-4 flex items-center gap-4">
+                <div class="flex-1 overflow-hidden">
+                  <p v-if="gameForm.featuresGif" class="text-white text-sm truncate">{{ gameForm.featuresGif }}</p>
+                  <p v-else class="text-slate-400 text-sm italic">No GIF selected</p>
+                </div>
+                <input
+                  type="file"
+                  accept="image/gif"
+                  @change="handleFeaturesGifUpload"
+                  class="hidden"
+                  id="featGifInput"
+                />
+                <label for="featGifInput" class="cursor-pointer bg-slate-700 hover:bg-slate-500 text-white px-4 py-2 rounded font-semibold text-sm transition">
+                  Choose GIF
+                </label>
+                <button v-if="gameForm.featuresGif" @click.prevent="gameForm.featuresGif = ''" class="text-red-400 hover:text-red-300 ml-2">✕</button>
+              </div>
+            </div>
           </div>
 
           <!-- Error Message -->
@@ -486,32 +669,51 @@
             <button @click="errorMessage = ''" type="button" class="text-red-300 hover:text-red-100">&times;</button>
           </div>
 
-          <!-- Buttons -->
-          <div class="flex gap-4 pt-4 bg-slate-800 -mx-8 -mb-8 px-8 py-4 rounded-b-xl">
-            <button
-              type="submit"
-              :disabled="submitting"
-              class="flex-1 bg-linear-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 disabled:from-gray-600 disabled:to-gray-600 text-white font-bold py-3 rounded-lg transition transform hover:scale-105"
-            >
-              {{ submitting ? 'Publishing...' : (editingGame ? 'Update Game' : 'Publish Game') }}
-            </button>
-            <button
-              type="button"
-              @click="closeModal"
-              class="flex-1 bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 rounded-lg transition"
-            >
-              Cancel
-            </button>
+            <!-- Buttons -->
+            <div class="flex gap-4 pt-4 bg-slate-800 -mx-8 -mb-8 px-8 py-4 rounded-bl-xl">
+              <button
+                type="submit"
+                :disabled="submitting"
+                class="flex-1 bg-linear-to-r from-blue-500 to-green-500 hover:from-blue-600 hover:to-green-600 disabled:from-gray-600 disabled:to-gray-600 text-white font-bold py-3 rounded-lg transition transform hover:scale-105"
+              >
+                {{ submitting ? 'Publishing...' : (editingGame ? 'Update Game' : 'Publish Game') }}
+              </button>
+              <button
+                type="button"
+                @click="closeModal"
+                class="flex-1 bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 rounded-lg transition"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+
+          <!-- Live Preview Section -->
+          <div class="xl:w-1/2 bg-slate-800/80 p-8 border-l border-slate-600 flex flex-col items-center overflow-y-auto custom-scrollbar">
+            <h3 class="text-xl font-bold text-white mb-6">Card Preview</h3>
+            <div class="w-full flex justify-center">
+              <Card 
+                :game="{
+                  ...gameForm,
+                  averageRating: '5.0',
+                  ratingCount: 124,
+                  developer: userGames[0]?.developer || 'Developer'
+                }" 
+                :wishlisted="false"
+              />
+            </div>
+            <p class="text-slate-400 text-sm mt-8 text-center">This is how your game will appear in the main gallery. Adjust image and color to make it stand out!</p>
           </div>
-        </form>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import Card from '../components/card.vue';
 
 const router = useRouter();
 const userGames = ref([]);
@@ -526,14 +728,48 @@ const viewMode = ref('table'); // 'table' or 'card'
 const gameForm = ref({
   title: '',
   description: '',
+  category: 'Action',
+  pricingType: 'free',
   price: '',
+  donationMinimum: '',
   image: '',
+  descriptionBg: '',
   gallery: [],
   platforms: [],
-  esrb: 'E (Everyone)',
+  esrb: 'E',
   featuresText: '',
-  developer: ''
+  descriptionGif: '',
+  featuresGif: '',
+  fileName: '',
+  fileSize: null,
+  version: '1.0.0',
+  fileUrl: '',
+  bgColor: 'bg-slate-900'
 });
+
+const themeColors = [
+  { name: 'Slate', class: 'bg-slate-900', bgClass: 'bg-slate-900' },
+  { name: 'Emerald', class: 'bg-emerald-900', bgClass: 'bg-emerald-900' },
+  { name: 'Blue', class: 'bg-blue-900', bgClass: 'bg-blue-900' },
+  { name: 'Teal', class: 'bg-teal-900', bgClass: 'bg-teal-900' },
+  { name: 'Indigo', class: 'bg-indigo-900', bgClass: 'bg-indigo-900' },
+  { name: 'Fuchsia', class: 'bg-fuchsia-900', bgClass: 'bg-fuchsia-900' },
+  { name: 'Rose', class: 'bg-rose-900', bgClass: 'bg-rose-900' }
+];
+
+const categories = [
+  'Action', 'Adventure', 'RPG', 'Strategy', 'Simulation', 'Sports', 'Puzzle', 'Horror', 'Platformer', 'Shooter'
+];
+
+const esrbOptions = [
+  { value: 'E', label: 'E (Everyone)', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/ESRB_2013_Everyone.svg/960px-ESRB_2013_Everyone.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail' },
+  { value: 'E10+', label:'E10+ (Everyone 10+)', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/ESRB_2013_Everyone_10%2B.svg/960px-ESRB_2013_Everyone_10%2B.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail' },
+  { value: 'T', label: 'T (Teens)', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/ESRB_2013_Teen.svg/960px-ESRB_2013_Teen.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail' },
+  { value: 'M', label: 'M (Mature)', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/ESRB_2013_Mature.svg/960px-ESRB_2013_Mature.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail' },
+  { value: 'AO', label: 'AO (Adults Only)', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/ESRB_2013_Adults_Only_18%2B.svg/960px-ESRB_2013_Adults_Only_18%2B.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail' }
+];
+
+
 
 const filteredGames = computed(() => {
   if (!searchQuery.value) return userGames.value;
@@ -604,11 +840,11 @@ const handleImageUpload = (event) => {
 
 const handleGalleryUpload = (event) => {
   const files = Array.from(event.target.files);
-  const remainingSlots = 3 - gameForm.value.gallery.length;
+  const remainingSlots = 6 - gameForm.value.gallery.length;
   const filesToProcess = files.slice(0, remainingSlots);
   
   filesToProcess.forEach((file) => {
-    if (gameForm.value.gallery.length < 3) {
+    if (gameForm.value.gallery.length < 6) {
       const reader = new FileReader();
       reader.onload = (e) => {
         gameForm.value.gallery.push(e.target.result);
@@ -616,6 +852,57 @@ const handleGalleryUpload = (event) => {
       reader.readAsDataURL(file);
     }
   });
+};
+
+const handleDescriptionGifUpload = (event) => {
+  const file = event.target.files[0];
+  if (file && file.type === 'image/gif') {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      gameForm.value.descriptionGif = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+};
+
+const handleFeaturesGifUpload = (event) => {
+  const file = event.target.files[0];
+  if (file && file.type === 'image/gif') {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      gameForm.value.featuresGif = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+};
+
+const handleFileUpload = (event) => {
+  const file = event.target.files[0];
+  if (file) {
+    gameForm.value.fileName = file.name;
+    gameForm.value.fileSize = file.size;
+    // In a real app, we would upload to a server here.
+    // For this demo, we'll just store the metadata.
+  }
+};
+
+const formatFileSize = (bytes) => {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
+
+const handleDescriptionBgUpload = (event) => {
+  const file = event.target.files[0];
+  if (file && file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      gameForm.value.descriptionBg = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
 };
 
 const removeGalleryImage = (index) => {
@@ -631,13 +918,23 @@ const editGame = (game) => {
   gameForm.value = {
     title: game.title,
     description: game.description,
-    price: game.price,
+    category: game.category || 'Action',
+    pricingType: game.pricingType || 'free',
+    price: game.pricingType === 'must-pay' ? parseFloat(game.price) : '',
+    donationMinimum: game.donationMinimum || '',
     image: game.image,
+    descriptionBg: game.descriptionBg || '',
     gallery: game.gallery ? [...game.gallery] : [],
     platforms: [...game.platforms],
-    esrb: game.esrb,
+    esrb: game.esrb || 'E',
     featuresText: game.features.join('\n'),
-    developer: game.developer
+    descriptionGif: game.descriptionGif || '',
+    featuresGif: game.featuresGif || '',
+    fileName: game.fileName || '',
+    fileSize: game.fileSize || null,
+    version: game.version || '1.0.0',
+    fileUrl: game.fileUrl || '',
+    bgColor: game.bgColor || 'bg-slate-900'
   };
   showUploadModal.value = true;
 };
@@ -645,6 +942,11 @@ const editGame = (game) => {
 const submitGame = async () => {
   if (!gameForm.value.title || !gameForm.value.description) {
     errorMessage.value = 'Title and description are required';
+    return;
+  }
+
+  if (gameForm.value.pricingType === 'must-pay' && !gameForm.value.price) {
+    errorMessage.value = 'Price is required for paid games';
     return;
   }
 
@@ -658,23 +960,39 @@ const submitGame = async () => {
       : '/api/games/upload';
     const method = editingGame.value ? 'PUT' : 'POST';
 
+    const payload = {
+      title: gameForm.value.title,
+      description: gameForm.value.description,
+      category: gameForm.value.category,
+      pricingType: gameForm.value.pricingType,
+      image: gameForm.value.image,
+      descriptionBg: gameForm.value.descriptionBg,
+      gallery: gameForm.value.gallery,
+      platforms: gameForm.value.platforms,
+      esrb: gameForm.value.esrb,
+      features: gameForm.value.featuresText.split('\n').filter(f => f.trim()),
+      descriptionGif: gameForm.value.descriptionGif,
+      featuresGif: gameForm.value.featuresGif,
+      fileName: gameForm.value.fileName,
+      fileSize: gameForm.value.fileSize,
+      version: gameForm.value.version,
+      fileUrl: gameForm.value.fileUrl,
+      bgColor: gameForm.value.bgColor
+    };
+
+    if (gameForm.value.pricingType === 'must-pay') {
+      payload.price = gameForm.value.price;
+    } else if (gameForm.value.pricingType === 'donation') {
+      payload.donationMinimum = gameForm.value.donationMinimum;
+    }
+
     const response = await fetch(`${apiUrl}${endpoint}`, {
       method,
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${localStorage.getItem('authToken')}`
       },
-      body: JSON.stringify({
-        title: gameForm.value.title,
-        description: gameForm.value.description,
-        price: gameForm.value.price,
-        image: gameForm.value.image,
-        gallery: gameForm.value.gallery,
-        platforms: gameForm.value.platforms,
-        esrb: gameForm.value.esrb,
-        features: gameForm.value.featuresText.split('\n').filter(f => f.trim()),
-        developer: gameForm.value.developer
-      })
+      body: JSON.stringify(payload)
     });
 
     if (response.ok) {
@@ -722,13 +1040,18 @@ const closeModal = () => {
   gameForm.value = {
     title: '',
     description: '',
+    pricingType: 'free',
     price: '',
+    donationMinimum: '',
     image: '',
     gallery: [],
     platforms: [],
-    esrb: 'E (Everyone)',
+    esrb: 'E',
     featuresText: '',
-    developer: ''
+    fileName: '',
+    fileSize: null,
+    version: '1.0.0',
+    fileUrl: ''
   };
   errorMessage.value = '';
 };
@@ -737,5 +1060,22 @@ const closeModal = () => {
 <style scoped>
 textarea:focus {
   outline: none;
+}
+</style>
+
+<style>
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.8);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 1);
 }
 </style>

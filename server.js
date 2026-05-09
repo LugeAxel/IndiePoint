@@ -106,11 +106,11 @@ const connectDB = async () => {
     await gamesCollection.createIndex({ developerId: 1 });
     await gamesCollection.createIndex({ title: 'text', description: 'text' });
 
-    console.log('✅ Connected to MongoDB Atlas');
+    console.log('Connected to MongoDB Atlas');
     return true;
   } catch (error) {
-    console.warn('⚠️  MongoDB connection error:', error.message);
-    console.warn('⚠️  Server will start in demo mode. Some features will not work.');
+    console.warn('MongoDB connection error:', error.message);
+    console.warn('Server will start in demo mode. Some features will not work.');
     return false;
   }
 };
@@ -180,7 +180,7 @@ app.get('/api/games', async (req, res) => {
         query = { $text: { $search: searchQuery } };
       }
       games = await gamesCollection.find(query)
-        .project({ title: 1, description: 1, price: 1, image: 1, platforms: 1, developer: 1, ratings: 1, esrb: 1, _id: 1, cardType: 1, bgColor: 1 })
+        .project({ title: 1, description: 1, price: 1, image: 1, platforms: 1, developer: 1, ratings: 1, esrb: 1, _id: 1, cardType: 1, bgColor: 1, category: 1 })
         .toArray();
     }
 
@@ -252,39 +252,66 @@ app.post('/api/games/upload', authenticateToken, authorizeDeveloper, async (req,
     const {
       title,
       description,
+      pricingType,
       price,
+      donationMinimum,
       image,
       gallery,
       platforms,
       esrb,
       features,
-      developer,
       downloadUrl,
-      downloads = 0
+      downloads = 0,
+      fileSize,
+      version,
+      descriptionGif,
+      featuresGif,
+      bgColor,
+      descriptionBg,
+      category
     } = req.body;
 
     if (!title || !description) {
       return res.status(400).json({ error: 'Title and description are required' });
     }
 
+    if (!pricingType || !['free', 'donation', 'must-pay'].includes(pricingType)) {
+      return res.status(400).json({ error: 'Invalid pricing type' });
+    }
+
+    // Validate price for must-pay games
+    if (pricingType === 'must-pay' && (!price || parseFloat(price) <= 0)) {
+      return res.status(400).json({ error: 'Price required for must-pay games' });
+    }
+
     const newGame = {
       title: xss(title),
       description: xss(description),
-      price: xss(price) || 'FREE',
+      pricingType: pricingType,
+      price: pricingType === 'free' ? 'FREE' : xss(price),
+      donationMinimum: pricingType === 'donation' ? parseFloat(donationMinimum) || 0 : null,
       image,
       gallery: gallery && Array.isArray(gallery) ? gallery : [],
       platforms: platforms || [],
       esrb: xss(esrb) || 'E',
       features: features ? features.map(f => xss(f)) : [],
-      developer: xss(developer) || req.user.username,
+      developer: req.user.username,
       developerId: req.user._id,
       ratings: [],
       downloads: parseInt(downloads),
+      fileUrl: downloadUrl || null,
+      fileSize: fileSize || null,
+      version: version || '1.0.0',
+      descriptionGif: descriptionGif || '',
+      featuresGif: featuresGif || '',
+      bgColor: bgColor || 'bg-slate-900',
+      descriptionBg: descriptionBg || '',
+      category: xss(category) || 'Action',
       createdAt: new Date(),
       updatedAt: new Date(),
-      bgColor: 'bg-slate-900',
       cardType: 'default',
-      animationType: 'rotate-flip'
+      animationType: 'rotate-flip',
+      uploadedBy: req.user.username
     };
 
 
@@ -333,27 +360,46 @@ app.put('/api/games/:id', authenticateToken, authorizeDeveloper, async (req, res
     const {
       title,
       description,
+      pricingType,
       price,
+      donationMinimum,
       image,
       gallery,
       platforms,
       esrb,
       features,
       developer,
-      downloadUrl
+      fileUrl,
+      fileSize,
+      version,
+      descriptionGif,
+      featuresGif,
+      bgColor,
+      descriptionBg,
+      category
     } = req.body;
 
     const updatedGame = {
       ...game,
       title: title ? xss(title) : game.title,
       description: description ? xss(description) : game.description,
+      pricingType: pricingType || game.pricingType,
       price: price !== undefined ? xss(price) : game.price,
+      donationMinimum: donationMinimum !== undefined ? parseFloat(donationMinimum) : game.donationMinimum,
       image: image || game.image,
       gallery: gallery && Array.isArray(gallery) ? gallery : game.gallery || [],
       platforms: platforms || game.platforms,
       esrb: esrb ? xss(esrb) : game.esrb,
       features: features ? features.map(f => xss(f)) : game.features,
       developer: developer ? xss(developer) : game.developer,
+      fileUrl: fileUrl || game.fileUrl,
+      fileSize: fileSize || game.fileSize,
+      version: version || game.version,
+      descriptionGif: descriptionGif !== undefined ? descriptionGif : game.descriptionGif,
+      featuresGif: featuresGif !== undefined ? featuresGif : game.featuresGif,
+      bgColor: bgColor !== undefined ? bgColor : game.bgColor,
+      descriptionBg: descriptionBg !== undefined ? descriptionBg : game.descriptionBg,
+      category: category ? xss(category) : game.category,
       updatedAt: new Date()
     };
 
@@ -499,6 +545,32 @@ app.post('/api/games/:id/rate', async (req, res) => {
   } catch (error) {
     console.error('Error adding rating:', error);
     res.status(500).json({ error: 'Failed to add rating' });
+  }
+});
+
+// Increment download count
+app.post('/api/games/:id/download', async (req, res) => {
+  try {
+    const gameIdParam = req.params.id;
+    const isValidObjectId = /^[0-9a-f]{24}$/i.test(gameIdParam);
+    if (!isValidObjectId) {
+      return res.status(400).json({ error: 'Invalid game ID format' });
+    }
+
+    const gameId = new ObjectId(gameIdParam);
+    const result = await gamesCollection.updateOne(
+      { _id: gameId },
+      { $inc: { downloads: 1 } }
+    );
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({ error: 'Game not found' });
+    }
+
+    res.json({ success: true, message: 'Download count incremented' });
+  } catch (error) {
+    console.error('Error incrementing download count:', error);
+    res.status(500).json({ error: 'Failed to process download' });
   }
 });
 
@@ -808,6 +880,185 @@ app.post('/api/migrate-passwords', async (req, res) => {
   }
 });
 
+// ===== USER PROFILE ROUTES =====
+
+// Get user profile
+app.get('/api/user/profile', authenticateToken, async (req, res) => {
+  try {
+    const user = await usersCollection.findOne({ _id: req.user._id });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json({
+      id: user._id,
+      email: user.email,
+      username: user.username,
+      role: user.role,
+      avatar: user.avatar || null,
+      bio: user.bio || '',
+      website: user.website || '',
+      socialLinks: user.socialLinks || { twitter: '', discord: '', youtube: '' },
+      preferences: user.preferences || { theme: 'dark', notifications: true }
+    });
+  } catch (error) {
+    console.error('Error fetching profile:', error);
+    res.status(500).json({ error: 'Failed to fetch profile' });
+  }
+});
+
+// Update user profile
+app.put('/api/user/profile', authenticateToken, async (req, res) => {
+  try {
+    const { avatar, bio, website, socialLinks, preferences } = req.body;
+
+    const updateData = {
+      updatedAt: new Date()
+    };
+
+    if (avatar !== undefined) updateData.avatar = avatar;
+    if (bio !== undefined) updateData.bio = xss(bio);
+    if (website !== undefined) updateData.website = xss(website);
+    if (socialLinks !== undefined) {
+      updateData.socialLinks = {
+        twitter: xss(socialLinks.twitter || ''),
+        discord: xss(socialLinks.discord || ''),
+        youtube: xss(socialLinks.youtube || '')
+      };
+    }
+    if (preferences !== undefined) updateData.preferences = preferences;
+
+    await usersCollection.updateOne(
+      { _id: req.user._id },
+      { $set: updateData }
+    );
+
+    const updatedUser = await usersCollection.findOne({ _id: req.user._id });
+
+    res.json({
+      success: true,
+      message: 'Profile updated successfully',
+      user: {
+        id: updatedUser._id,
+        email: updatedUser.email,
+        username: updatedUser.username,
+        avatar: updatedUser.avatar || null,
+        bio: updatedUser.bio || '',
+        website: updatedUser.website || '',
+        socialLinks: updatedUser.socialLinks || {},
+        preferences: updatedUser.preferences || {}
+      }
+    });
+  } catch (error) {
+    console.error('Error updating profile:', error);
+    res.status(500).json({ error: 'Failed to update profile' });
+  }
+});
+
+// ===== DEVELOPER EARNINGS ROUTES =====
+
+// Get developer earnings settings
+app.get('/api/developer/earnings', authenticateToken, authorizeDeveloper, async (req, res) => {
+  try {
+    const user = await usersCollection.findOne({ _id: req.user._id });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json({
+      earnings: user.earnings || 0,
+      totalEarnings: user.totalEarnings || 0,
+      cashoutSettings: user.cashoutSettings || {
+        method: 'none',
+        paypalEmail: '',
+        bankAccount: '',
+        bankRoutingNumber: '',
+        bankName: '',
+        taxId: '',
+        minimumCashout: 50
+      },
+      cashoutHistory: user.cashoutHistory || []
+    });
+  } catch (error) {
+    console.error('Error fetching earnings:', error);
+    res.status(500).json({ error: 'Failed to fetch earnings' });
+  }
+});
+
+// Update developer cashout settings
+app.put('/api/developer/earnings', authenticateToken, authorizeDeveloper, async (req, res) => {
+  try {
+    const { cashoutSettings } = req.body;
+
+    if (!cashoutSettings) {
+      return res.status(400).json({ error: 'Cashout settings are required' });
+    }
+
+    // Validate cashout method
+    if (!['none', 'paypal', 'bank', 'crypto'].includes(cashoutSettings.method)) {
+      return res.status(400).json({ error: 'Invalid cashout method' });
+    }
+
+    const updateData = {
+      cashoutSettings: {
+        method: cashoutSettings.method,
+        paypalEmail: xss(cashoutSettings.paypalEmail || ''),
+        bankAccount: xss(cashoutSettings.bankAccount || ''),
+        bankRoutingNumber: xss(cashoutSettings.bankRoutingNumber || ''),
+        bankName: xss(cashoutSettings.bankName || ''),
+        taxId: xss(cashoutSettings.taxId || ''),
+        minimumCashout: parseFloat(cashoutSettings.minimumCashout) || 50,
+        cryptoAddress: xss(cashoutSettings.cryptoAddress || '')
+      },
+      updatedAt: new Date()
+    };
+
+    await usersCollection.updateOne(
+      { _id: req.user._id },
+      { $set: updateData }
+    );
+
+    res.json({
+      success: true,
+      message: 'Cashout settings updated successfully',
+      cashoutSettings: updateData.cashoutSettings
+    });
+  } catch (error) {
+    console.error('Error updating cashout settings:', error);
+    res.status(500).json({ error: 'Failed to update cashout settings' });
+  }
+});
+
+// Get developer statistics
+app.get('/api/developer/stats', authenticateToken, authorizeDeveloper, async (req, res) => {
+  try {
+    const games = await gamesCollection
+      .find({ developerId: req.user._id })
+      .toArray();
+
+    const totalDownloads = games.reduce((sum, game) => sum + (game.downloads || 0), 0);
+    const totalRatings = games.reduce((sum, game) => sum + (game.ratings ? game.ratings.length : 0), 0);
+    const avgRating = games.length > 0
+      ? (games.reduce((sum, game) => sum + parseFloat(calculateAverageRating(game.ratings) || 0), 0) / games.length).toFixed(1)
+      : 0;
+
+    res.json({
+      totalGames: games.length,
+      totalDownloads,
+      totalRatings,
+      averageRating: parseFloat(avgRating),
+      topGame: games.reduce((top, game) => {
+        const gameRating = parseFloat(calculateAverageRating(game.ratings) || 0);
+        const topRating = parseFloat(calculateAverageRating(top.ratings || []) || 0);
+        return gameRating > topRating ? game : top;
+      }, games[0] || {})
+    });
+  } catch (error) {
+    console.error('Error fetching stats:', error);
+    res.status(500).json({ error: 'Failed to fetch statistics' });
+  }
+});
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'Server is running', database: dbConnected ? 'Connected' : 'Disconnected' });
@@ -815,8 +1066,8 @@ app.get('/api/health', (req, res) => {
 
 // Start server
 app.listen(PORT, () => {
-  console.log(`🚀 IndiePoint Backend Server running on http://localhost:${PORT}`);
-  console.log(`📊 Games API: http://localhost:${PORT}/api/games`);
-  console.log(`🔐 Auth API: http://localhost:${PORT}/api/auth`);
-  console.log(`❤️  Wishlist API: http://localhost:${PORT}/api/wishlist`);
+  console.log(`IndiePoint Backend Server running on http://localhost:${PORT}`);
+  console.log(`Games API: http://localhost:${PORT}/api/games`);
+  console.log(`Auth API: http://localhost:${PORT}/api/auth`);
+  console.log(`Wishlist API: http://localhost:${PORT}/api/wishlist`);
 });

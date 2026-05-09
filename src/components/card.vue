@@ -3,12 +3,15 @@
   <div 
     v-if="game.cardType === 'default' || !game.cardType" 
     :class="[
-      game.bgColor,
+      isTailwindBg(game.bgColor) ? game.bgColor : '',
       'card-root rounded-2xl overflow-hidden shadow-lg max-w-sm w-full cursor-pointer flex flex-col justify-between',
       isHovering ? 'card-hover' : '',
       isClicked ? 'card-click' : ''
     ]"
-    style="min-height: 110px;"
+    :style="{ 
+      minHeight: '110px', 
+      backgroundColor: isTailwindBg(game.bgColor) ? undefined : getHexColor(game.bgColor) 
+    }"
     @mouseenter="isHovering = true"
     @mouseleave="isHovering = false"
     @click="handleCardClick"
@@ -51,16 +54,22 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"><path fill="#faf3f3" fill-rule="evenodd" d="M21.007 8.27C22.194 9.125 23 10.45 23 12s-.806 2.876-1.993 3.73c.24 1.442-.134 2.958-1.227 4.05c-1.095 1.095-2.61 1.459-4.046 1.225C14.883 22.196 13.546 23 12 23c-1.55 0-2.878-.807-3.731-1.996c-1.438.235-2.954-.128-4.05-1.224c-1.095-1.095-1.459-2.611-1.217-4.05C1.816 14.877 1 13.551 1 12s.816-2.878 2.002-3.73c-.242-1.439.122-2.955 1.218-4.05c1.093-1.094 2.61-1.467 4.057-1.227C9.125 1.804 10.453 1 12 1c1.545 0 2.88.803 3.732 1.993c1.442-.24 2.956.135 4.048 1.227s1.468 2.608 1.227 4.05m-4.426-.084a1 1 0 0 1 .233 1.395l-5 7a1 1 0 0 1-1.521.126l-3-3a1 1 0 0 1 1.414-1.414l2.165 2.165l4.314-6.04a1 1 0 0 1 1.395-.232" clip-rule="evenodd"/></svg>
           </p>
         </div>
-        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white ml-2 shrink-0 font-bold text-lg shadow-md border border-white/10">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-500 to-slate-800 flex items-center justify-center text-white ml-2 shrink-0 font-bold text-lg shadow-md border border-white/10">
           {{ game.developer ? game.developer.charAt(0).toUpperCase() : 'I' }}
         </div>
       </div>
 
-      <!-- Platform Icons -->
-      <div class="flex space-x-2">
-        <span v-if="game.platforms.includes('android')" class="text-2xl"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" fill-rule="evenodd" d="M7.016 1.646a.5.5 0 0 1 .708 0l1.105 1.106A5.6 5.6 0 0 1 11.647 2h.706a5.6 5.6 0 0 1 2.82.753l1.107-1.107a.5.5 0 1 1 .707.708l-.984.984A5.64 5.64 0 0 1 18 7.648a.353.353 0 0 1-.353.352H6.353A.353.353 0 0 1 6 7.647c0-1.728.776-3.275 2-4.31l-.984-.983a.5.5 0 0 1 0-.708M10.5 5.25a.75.75 0 1 1-1.5 0a.75.75 0 0 1 1.5 0m3.724.75a.75.75 0 1 0 0-1.5a.75.75 0 0 0 0 1.5" clip-rule="evenodd"/><path fill="#fff" d="M4 8.947a1 1 0 0 0-1 1v6a1 1 0 0 0 2 0v-6a1 1 0 0 0-1-1m3 0a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1zm12.21 1a1 1 0 1 1 2 0v6a1 1 0 0 1-2 0zM7.793 21a.293.293 0 0 0-.293.294v.206a1.75 1.75 0 1 0 3.5 0v-.206a.293.293 0 0 0-.293-.294zm5.207.294c0-.163.131-.294.293-.294h2.913c.163 0 .294.131.294.294v.206a1.75 1.75 0 1 1-3.5 0z"/></svg></span>
-        <span v-if="game.platforms.includes('windows')" class="text-2xl"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="m3.001 5.479l7.377-1.016v7.127H3zm0 13.042l7.377 1.017v-7.04H3zm8.188 1.125L21.001 21v-8.502h-9.812zm0-15.292v7.236h9.812V3z"/></svg></span>
-        <span v-if="game.platforms.includes('playstation')" class="text-2xl"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M22.585 17.011c-.43.543-1.483.93-1.483.93l-7.832 2.817V18.68l5.764-2.057c.654-.234.754-.566.223-.74s-1.492-.125-2.147.111l-3.84 1.354v-2.155l.221-.076s1.11-.393 2.67-.566c1.561-.172 3.472.024 4.972.593c1.69.535 1.88 1.323 1.452 1.866m-8.57-3.537V8.162c0-.624-.115-1.198-.7-1.36c-.447-.144-.725.272-.725.895V21l-3.583-1.139V4c1.523.283 3.743.953 4.936 1.355c3.035 1.043 4.064 2.342 4.064 5.267c0 2.851-1.758 3.932-3.992 2.852m-11.583 4.99c-1.736-.49-2.025-1.51-1.234-2.097c.731-.542 1.975-.95 1.975-.95l5.138-1.83v2.086l-3.698 1.325c-.653.234-.753.566-.223.74c.532.175 1.493.125 2.147-.11l1.774-.644v1.865l-.354.06c-1.774.29-3.663.169-5.525-.445"/></svg></span>
+      <!-- Platform Icons & ESRB -->
+      <div class="flex items-center justify-between">
+        <div class="flex space-x-2">
+          <span v-if="game.platforms.includes('android')" class="text-2xl"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" fill-rule="evenodd" d="M7.016 1.646a.5.5 0 0 1 .708 0l1.105 1.106A5.6 5.6 0 0 1 11.647 2h.706a5.6 5.6 0 0 1 2.82.753l1.107-1.107a.5.5 0 1 1 .707.708l-.984.984A5.64 5.64 0 0 1 18 7.648a.353.353 0 0 1-.353.352H6.353A.353.353 0 0 1 6 7.647c0-1.728.776-3.275 2-4.31l-.984-.983a.5.5 0 0 1 0-.708M10.5 5.25a.75.75 0 1 1-1.5 0a.75.75 0 0 1 1.5 0m3.724.75a.75.75 0 1 0 0-1.5a.75.75 0 0 0 0 1.5" clip-rule="evenodd"/><path fill="#fff" d="M4 8.947a1 1 0 0 0-1 1v6a1 1 0 0 0 2 0v-6a1 1 0 0 0-1-1m3 0a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1zm12.21 1a1 1 0 1 1 2 0v6a1 1 0 0 1-2 0zM7.793 21a.293.293 0 0 0-.293.294v.206a1.75 1.75 0 1 0 3.5 0v-.206a.293.293 0 0 0-.293-.294zm5.207.294c0-.163.131-.294.293-.294h2.913c.163 0 .294.131.294.294v.206a1.75 1.75 0 1 1-3.5 0z"/></svg></span>
+          <span v-if="game.platforms.includes('windows')" class="text-2xl"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="m3.001 5.479l7.377-1.016v7.127H3zm0 13.042l7.377 1.017v-7.04H3zm8.188 1.125L21.001 21v-8.502h-9.812zm0-15.292v7.236h9.812V3z"/></svg></span>
+          <span v-if="game.platforms.includes('playstation')" class="text-2xl"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M22.585 17.011c-.43.543-1.483.93-1.483.93l-7.832 2.817V18.68l5.764-2.057c.654-.234.754-.566.223-.74s-1.492-.125-2.147.111l-3.84 1.354v-2.155l.221-.076s1.11-.393 2.67-.566c1.561-.172 3.472.024 4.972.593c1.69.535 1.88 1.323 1.452 1.866m-8.57-3.537V8.162c0-.624-.115-1.198-.7-1.36c-.447-.144-.725.272-.725.895V21l-3.583-1.139V4c1.523.283 3.743.953 4.936 1.355c3.035 1.043 4.064 2.342 4.064 5.267c0 2.851-1.758 3.932-3.992 2.852m-11.583 4.99c-1.736-.49-2.025-1.51-1.234-2.097c.731-.542 1.975-.95 1.975-.95l5.138-1.83v2.086l-3.698 1.325c-.653.234-.753.566-.223.74c.532.175 1.493.125 2.147-.11l1.774-.644v1.865l-.354.06c-1.774.29-3.663.169-5.525-.445"/></svg></span>
+        </div>
+        <div class="flex items-center space-x-2">
+          <span v-if="game.category" class="px-2 py-1 rounded-full bg-slate-800/80 text-white text-[10px] font-bold border border-slate-600 uppercase tracking-wider backdrop-blur-sm">{{ game.category }}</span>
+          <img v-if="game.esrb" :src="getEsrbImage(game.esrb)" :alt="game.esrb" class="h-8 w-auto opacity-80 hover:opacity-100 transition shadow-sm">
+        </div>
       </div>
 
       <!-- Price and Play Button -->
@@ -80,11 +89,12 @@
   <div 
     v-else-if="game.cardType === 'compact'" 
     :class="[
-      game.bgColor,
+      isTailwindBg(game.bgColor) ? game.bgColor : '',
       'card-root rounded-xl overflow-hidden shadow-lg transition-all duration-300 w-72 cursor-pointer',
       isHovering ? 'card-hover' : '',
       isClicked ? 'card-click' : ''
     ]"
+    :style="{ backgroundColor: isTailwindBg(game.bgColor) ? undefined : getHexColor(game.bgColor) }"
     @mouseenter="isHovering = true"
     @mouseleave="isHovering = false"
     @click="handleCardClick"
@@ -163,9 +173,35 @@ const isClicked = ref(false);
 const isWishlisted = ref(props.wishlisted);
 const wishlistToggling = ref(false);
 
+const isTailwindBg = (bg) => {
+  return bg && bg.startsWith('bg-') && !bg.includes('#');
+};
+
+const getHexColor = (bg) => {
+  if (!bg) return '#0f172a'; // slate-900 fallback
+  // Handle "[#ff0000]" format or raw "#ff0000" format
+  if (bg.startsWith('[') && bg.endsWith(']')) return bg.slice(1, -1);
+  if (bg.startsWith('#')) return bg;
+  return '#0f172a';
+};
+
 watch(() => props.wishlisted, (val) => {
   isWishlisted.value = val;
 });
+
+const esrbMap = {
+  'E': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/ESRB_2013_Everyone.svg/960px-ESRB_2013_Everyone.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  'E10+': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/ESRB_2013_Everyone_10%2B.svg/960px-ESRB_2013_Everyone_10%2B.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  'T': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/ESRB_2013_Teen.svg/960px-ESRB_2013_Teen.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  'M': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/ESRB_2013_Mature.svg/960px-ESRB_2013_Mature.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  'AO': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/ESRB_2013_Adults_Only_18%2B.svg/960px-ESRB_2013_Adults_Only_18%2B.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail'
+};
+
+const getEsrbImage = (text) => {
+  if (!text) return esrbMap['E'];
+  const key = text.split(' ')[0].toUpperCase();
+  return esrbMap[key] || esrbMap['E'];
+};
 
 const toggleWishlist = async () => {
   const user = localStorage.getItem('user');

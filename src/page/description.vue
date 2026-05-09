@@ -7,7 +7,7 @@
   </div>
   
   <div v-else class="min-h-screen text-white overflow-hidden" :style="{
-    backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.85) 50%, rgba(15, 23, 42, 0.7) 100%), url('${game.image}')`,
+    backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.85) 50%, rgba(15, 23, 42, 0.7) 100%), url('${game.descriptionBg || game.image}')`,
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     backgroundAttachment: 'fixed'
@@ -41,7 +41,7 @@
           <!-- Developer Info -->
           <div class="bg-slate-800/40 backdrop-blur-md rounded-xl p-4 space-y-3 border border-slate-700/50">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-full bg-linear-to-br from-blue-400 to-purple-600 flex items-center justify-center">
+              <div class="w-12 h-12 rounded-full bg-linear-to-br from-slate-500 to-slate-800 flex items-center justify-center">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fff">
                   <circle cx="12" cy="6" r="4"/>
                   <path d="M20 17.5c0 2.485 0 4.5-8 4.5s-8-2.015-8-4.5S7.582 13 12 13s8 2.015 8 4.5"/>
@@ -54,12 +54,24 @@
             </div>
           </div>
 
-          <!-- Price and Play Button -->
+          <!-- Price and Download Button -->
           <div class="bg-linear-to-br from-slate-800/50 to-slate-700/40 backdrop-blur-md rounded-xl p-4 space-y-3 border border-slate-700/50">
-            <div class="text-3xl font-bold text-green-400">{{ game.price }}</div>
-            <button class="w-full bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-3 rounded-lg transition-all duration-200 active:scale-95 shadow-lg">
-              Play Now
+            <div class="flex justify-between items-center">
+              <div class="text-3xl font-bold text-green-400">{{ game.price }}</div>
+              <div v-if="game.version" class="text-xs text-slate-500">v{{ game.version }}</div>
+            </div>
+            <button 
+              @click="handleDownloadAction"
+              class="w-full bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-3 rounded-lg transition-all duration-200 active:scale-95 shadow-lg flex items-center justify-center gap-2"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download Now</span>
             </button>
+            <p v-if="game.fileSize" class="text-center text-[10px] text-slate-500">Size: {{ formatFileSize(game.fileSize) }}</p>
           </div>
 
           <!-- Platform Icons -->
@@ -98,8 +110,8 @@
                 </svg>
                 {{ game.averageRating || game.rating || '0.0' }} <span class="text-xs ml-1">({{ game.ratingCount || 0 }} ratings)</span>
               </div>
-              <div v-if="game.esrb" class="flex items-center gap-2 bg-slate-700 px-4 py-2 rounded-lg border border-slate-600">
-                <div class="font-bold text-sm">{{ game.esrb }}</div>
+              <div v-if="game.esrb" class="flex items-center gap-2 bg-slate-700/50 px-4 py-2 rounded-lg border border-slate-600/50 hover:bg-slate-700 transition">
+                <img :src="getEsrbImage(game.esrb)" :alt="game.esrb" class="h-10 w-auto object-contain">
               </div>
             </div>
           </div>
@@ -110,6 +122,9 @@
             <p class="text-slate-300 leading-relaxed text-lg">
               {{ game.description }}
             </p>
+            <div v-if="game.descriptionGif" class="mt-4 rounded-xl overflow-hidden shadow-lg border border-slate-700/50">
+              <img :src="game.descriptionGif" alt="Description GIF" class="w-full object-cover">
+            </div>
           </div>
 
           <!-- Features -->
@@ -117,10 +132,13 @@
             <h2 class="text-xl font-semibold text-slate-300">Features</h2>
             <ul class="space-y-2">
               <li v-for="(feature, index) in game.features" :key="index" class="flex gap-3 text-slate-300">
-                <span class="text-green-400 font-bold mt-1">✓</span>
+                <span class="text-teal-400 font-bold mt-1">✓</span>
                 <span>{{ feature }}</span>
               </li>
             </ul>
+            <div v-if="game.featuresGif" class="mt-4 rounded-xl overflow-hidden shadow-lg border border-slate-700/50">
+              <img :src="game.featuresGif" alt="Features GIF" class="w-full object-cover">
+            </div>
           </div>
         </div>
       </div>
@@ -128,18 +146,18 @@
       <!-- Galleries/Screenshots Section -->
       <div class="mb-12">
         <h2 class="text-2xl font-bold mb-6">Gallery</h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div class="flex overflow-x-auto gap-4 pb-6 snap-x snap-mandatory scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-slate-800/40">
           <div 
-            v-for="(img, index) in (game.gallery && game.gallery.length > 0 ? game.gallery : [game.image, game.image, game.image])" 
+            v-for="(img, index) in (game.gallery && game.gallery.length > 0 ? game.gallery : [game.image])" 
             :key="index" 
-            class="rounded-xl overflow-hidden aspect-video cursor-pointer group bg-slate-800/40 backdrop-blur-md border border-slate-700/50 hover:border-slate-600 transition-all duration-300"
+            class="flex-none w-[85%] md:w-[60%] lg:w-[45%] snap-center rounded-xl overflow-hidden aspect-video cursor-pointer group bg-slate-800/40 backdrop-blur-md border border-slate-700/50 hover:border-slate-500 transition-all duration-500 relative shadow-lg"
           >
             <img
               :src="img"
               :alt="`Gallery ${index + 1}`"
-              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
-            <div class="absolute inset-0 bg-linear-to-t from-slate-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
           </div>
         </div>
       </div>
@@ -229,7 +247,7 @@
             <!-- Header with user and rating -->
             <div class="flex items-start justify-between">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-linear-to-br from-blue-400 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+                <div class="w-10 h-10 rounded-full bg-linear-to-br from-blue-400 to-green-600 flex items-center justify-center text-white font-bold text-sm">
                   {{ rating.username ? rating.username.charAt(0).toUpperCase() : '?' }}
                 </div>
                 <div>
@@ -269,6 +287,78 @@
         </div>
       </div>
     </div>
+
+    <!-- Donation/Payment Modal -->
+    <div v-if="showDonationModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+        <div class="bg-linear-to-r from-blue-600 to-green-600 p-6">
+          <h3 class="text-2xl font-bold text-white">Support the Developer</h3>
+          <p class="text-blue-100 text-sm mt-1">Your contribution helps continue development!</p>
+        </div>
+        
+        <div class="p-6 space-y-6">
+          <div class="flex items-center gap-4 bg-slate-700/50 p-4 rounded-xl">
+            <img :src="game.image" class="w-16 h-16 rounded object-cover shadow-lg">
+            <div>
+              <p class="font-bold text-white text-lg">{{ game.title }}</p>
+              <p class="text-slate-400 text-sm">by {{ game.developer }}</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <label class="block text-sm font-semibold text-slate-300">Donation Amount (USD)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button 
+                v-for="amt in [2, 5, 10]" 
+                :key="amt"
+                @click="donationAmount = amt"
+                :class="['py-2 rounded-lg border-2 font-bold transition-all', donationAmount === amt ? 'bg-green-600 border-green-400 text-white shadow-lg shadow-green-500/20' : 'bg-slate-700 border-slate-600 text-slate-300 hover:border-slate-500']"
+              >
+                ${{ amt }}
+              </button>
+            </div>
+            <div class="relative">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+              <input 
+                v-model="donationAmount"
+                type="number" 
+                min="0"
+                step="0.5"
+                placeholder="Custom amount"
+                class="w-full bg-slate-700 border border-slate-600 rounded-lg py-3 pl-8 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+              >
+            </div>
+          </div>
+
+          <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
+            <p class="text-xs text-slate-400 mb-2">Select Payment Method</p>
+            <div class="flex gap-4 justify-center">
+              <div class="bg-slate-800 p-2 rounded border border-slate-700 hover:border-blue-500 transition cursor-pointer">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" class="h-6 w-auto">
+              </div>
+              <div class="bg-slate-800 p-2 rounded border border-slate-700 hover:border-green-500 transition cursor-pointer">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/ba/Stripe_Logo%2C_revised_2016.svg" class="h-6 w-auto">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 bg-slate-900/30 flex gap-3">
+          <button 
+            @click="processDonation"
+            class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all active:scale-95"
+          >
+            Support & Download
+          </button>
+          <button 
+            @click="showDonationModal = false"
+            class="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-xl transition"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
     </div>
 </template>
 
@@ -285,6 +375,31 @@ const userRating = ref(0);
 const userComment = ref('');
 const ratingSubmitting = ref(false);
 const ratingSubmitted = ref(false);
+const showDonationModal = ref(false);
+const donationAmount = ref(5);
+
+const esrbMap = {
+  'E': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/ESRB_2013_Everyone.svg/960px-ESRB_2013_Everyone.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  'E10+': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/ESRB_2013_Everyone_10%2B.svg/960px-ESRB_2013_Everyone_10%2B.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  'T': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/ESRB_2013_Teen.svg/960px-ESRB_2013_Teen.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  'M': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/ESRB_2013_Mature.svg/960px-ESRB_2013_Mature.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  'AO': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/ESRB_2013_Adults_Only_18%2B.svg/960px-ESRB_2013_Adults_Only_18%2B.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail'
+};
+
+
+const getEsrbImage = (text) => {
+  if (!text) return esrbMap['E'];
+  const key = text.split(' ')[0].toUpperCase();
+  return esrbMap[key] || esrbMap['E'];
+};
+
+const formatFileSize = (bytes) => {
+  if (!bytes) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
 
 const isLoggedIn = computed(() => {
   return !!localStorage.getItem('user');
@@ -429,6 +544,55 @@ const submitRating = async () => {
 
 const goBack = () => {
   router.push({ name: 'Gallery' });
+};
+
+const handleDownloadAction = async () => {
+  if (game.value.pricingType === 'donation') {
+    showDonationModal.value = true;
+  } else if (game.value.pricingType === 'must-pay') {
+    alert('Payment system for premium games is coming soon! For now, only free and donation games are available.');
+  } else {
+    // Free download
+    await triggerDownload();
+  }
+};
+
+const processDonation = async () => {
+  // Simulate payment processing
+  alert(`Thank you for your donation of $${donationAmount.value}! Your download will start now.`);
+  showDonationModal.value = false;
+  await triggerDownload();
+};
+
+const triggerDownload = async () => {
+  try {
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    // Increment download count on server
+    await fetch(`${apiUrl}/api/games/${game.value._id || game.value.id}/download`, {
+      method: 'POST'
+    });
+    
+    if (game.value.fileUrl) {
+      window.open(game.value.fileUrl, '_blank');
+    } else {
+      // Create a dummy download for demonstration if no fileUrl exists
+      const blob = new Blob(['Demo game file content'], { type: 'text/plain' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${game.value.title.replace(/\s+/g, '_')}_v${game.value.version || '1.0.0'}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+    }
+    
+    // Update local count
+    if (game.value) {
+      game.value.downloads = (game.value.downloads || 0) + 1;
+    }
+  } catch (error) {
+    console.error('Download error:', error);
+  }
 };
 </script>
 

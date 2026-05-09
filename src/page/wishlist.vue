@@ -25,7 +25,7 @@
           <div v-if="wishlistGames.length > 0" class="flex items-center gap-3">
             <span class="text-white/40 text-sm">Sort by</span>
             <select v-model="sortBy" class="sort-select">
-              <option value="added">Recently Added</option>
+              <option value="added">Latest Release</option>
               <option value="title">Title A–Z</option>
               <option value="rating">Top Rated</option>
             </select>

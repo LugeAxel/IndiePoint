@@ -81,7 +81,7 @@
               :class="showDropdown ? 'bg-white/40' : 'hover:bg-white/30'"
             >
               <!-- Avatar with initial -->
-              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-md">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-slate-500 to-slate-800 flex items-center justify-center text-white font-bold text-sm shadow-md">
                 {{ userInitial }}
               </div>
               <span class="text-white font-semibold text-sm max-w-[90px] truncate">{{ userName }}</span>
@@ -100,7 +100,7 @@
                 <!-- User header -->
                 <div class="px-4 py-3 border-b border-slate-700/60">
                   <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-md">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-500 to-slate-800 flex items-center justify-center text-white font-bold shadow-md">
                       {{ userInitial }}
                     </div>
                     <div class="min-w-0 flex-1">
@@ -109,7 +109,7 @@
                       <span
                         class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
                         :class="userRole === 'developer'
-                          ? 'bg-purple-500/20 text-purple-300 border border-purple-400/30'
+                          ? 'bg-green-500/20 text-green-300 border border-green-400/30'
                           : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'"
                       >
                         {{ userRole }}
@@ -120,6 +120,12 @@
 
                 <!-- Links -->
                 <div class="py-1.5">
+                  <router-link to="/profile" class="dropdown-link" @click="showDropdown = false">
+                    <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 12a5 5 0 100-10 5 5 0 000 10zM2.5 20c0-2 2.5-5 9.5-5s9.5 3 9.5 5v2h-19v-2z"/>
+                    </svg>
+                    Profile Settings
+                  </router-link>
                   <router-link to="/wishlist" class="dropdown-link" @click="showDropdown = false">
                     <svg class="w-4 h-4 text-pink-400" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -131,6 +137,12 @@
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                     </svg>
                     Dashboard
+                  </router-link>
+                  <router-link v-if="userRole === 'developer'" to="/earnings" class="dropdown-link" @click="showDropdown = false">
+                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/>
+                    </svg>
+                    Earnings & Payouts
                   </router-link>
                 </div>
 
